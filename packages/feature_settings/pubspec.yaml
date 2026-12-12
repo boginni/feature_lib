@@ -1,0 +1,17 @@
+name: feature_settings
+description: "An app's saved settings: typed values, defaults, changes as streams and delayed saving. No UI and no state management."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

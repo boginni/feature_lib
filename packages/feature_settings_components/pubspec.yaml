@@ -1,0 +1,18 @@
+name: feature_settings_components
+description: "Rows, groups and layouts for a settings page. Every one takes values and callbacks, so any state management works."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
