@@ -1,6 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:firebase_auth_adapter/firebase_auth_adapter.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../domain/environment.dart';
 import '../../domain/repositories/device_runtime_repository.dart';
 import '../../domain/repositories/shorten_url_repository.dart';
 import '../../external/datasources/device_runtime_datasource.dart';
@@ -50,6 +55,46 @@ class AppDependencies {
     );
 
     // --
+
+    i.registerLazySingleton(
+      () => SandboxInboxController(store: SandboxInboxStore()),
+    );
+
+    i.registerLazySingleton<AuthAdapter>(
+      Environment.usesSandboxAuth ? () => _sandboxAuth(i) : _firebaseAuth,
+    );
+  }
+
+  static AuthAdapter _sandboxAuth(GetIt i) {
+    final preferences = SharedPreferencesAsync();
+
+    return SandboxAuthAdapter.create(
+      PreferencesAuthSessionStorage(
+        preferences,
+        storageKey: 'sandbox_auth_session',
+      ),
+      SandboxAuthBackend(
+        SandboxAccountsDatasource(
+          PreferencesAuthSessionStorage(
+            preferences,
+            storageKey: 'sandbox_auth_accounts',
+          ),
+        ),
+        onMessageSent: i.get<SandboxInboxController>().receive,
+        responseDelay: const Duration(milliseconds: 500),
+      ),
+    );
+  }
+
+  static AuthAdapter _firebaseAuth() {
+    return FirebaseAuthAdapter.create(
+      Dio(),
+      PreferencesAuthSessionStorage(SharedPreferencesAsync()),
+      settings: const FirebaseAuthSettingsEntity(
+        apiKey: Environment.firebaseApiKey,
+        emulatorHost: Environment.authEmulatorHost,
+      ),
+    );
   }
 
   static void restart() {

@@ -1,0 +1,7 @@
+export 'src/data/google_desktop_credential_source.dart';
+export 'src/domain/contracts/one_time_code_server.dart';
+export 'src/domain/contracts/phone_verification_token_source.dart';
+export 'src/domain/contracts/provider_credential_source.dart';
+export 'src/domain/entities/firebase_auth_settings_entity.dart';
+export 'src/domain/entities/provider_credential_entity.dart';
+export 'src/firebase_auth_adapter.dart';

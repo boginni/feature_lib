@@ -1,0 +1,4 @@
+enum OneTimeCodeChannelEnum {
+  email,
+  phone,
+}

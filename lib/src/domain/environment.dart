@@ -13,6 +13,20 @@ final class Environment {
     defaultValue: 'https://www.google.com/s2/favicons',
   );
 
+  static const String initialPath = String.fromEnvironment('INITIAL_PATH');
+
+  static const String firebaseApiKey = String.fromEnvironment(
+    'FIREBASE_API_KEY',
+  );
+
+  static const String authEmulatorHost = String.fromEnvironment(
+    'AUTH_EMULATOR_HOST',
+  );
+
+  static const bool usesSandboxAuth = bool.fromEnvironment(
+    'USES_SANDBOX_AUTH',
+  );
+
   static String get ciCommitBranch => '';
 
   static String get ciCommitShortSha => '';

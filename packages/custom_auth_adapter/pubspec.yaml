@@ -1,0 +1,22 @@
+name: custom_auth_adapter
+description: "Your own server behind the feature_auth contracts, one capability at a time."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  error_handler_with_result:
+    path: ../error_handler_with_result
+  feature_auth:
+    path: ../feature_auth
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

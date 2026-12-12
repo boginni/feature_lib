@@ -1,0 +1,18 @@
+enum AuthFailureReasonEnum {
+  invalidCredentials,
+  emailAlreadyInUse,
+  accountExistsWithAnotherProvider,
+  weakPassword,
+  invalidEmail,
+  invalidPhoneNumber,
+  invalidCode,
+  expiredCode,
+  tooManyAttempts,
+  userDisabled,
+  sessionExpired,
+  recentSignInRequired,
+  cancelled,
+  serverUnavailable,
+  methodNotEnabled,
+  unknown,
+}

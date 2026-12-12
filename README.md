@@ -22,6 +22,10 @@ packages/
   app_l10n/                  # ARB files + generated localizations
   custom_go_router/          # go_router wrapper
   error_handler_with_result/ # Result / Failure types
+  feature_auth/              # login pages, logic and contracts, for any backend
+  firebase_auth_adapter/     # Firebase behind the feature_auth contracts
+  custom_auth_adapter/       # your own server behind them
+  sandbox_auth_adapter/      # an offline server inside the app, for testing
 test/                        # unit and golden tests mirroring lib/src
 icons/                       # launcher icons for Android / iOS / Web
 ```
@@ -36,6 +40,16 @@ flutter run
 Runtime configuration is read with `String.fromEnvironment` in
 `lib/src/domain/environment.dart` (for example `--dart-define=BASE_URL=...`).
 `example.env` lists the expected keys.
+
+### Trying the login pages
+
+```bash
+flutter run --dart-define=USES_SANDBOX_AUTH=true --dart-define=INITIAL_PATH=/sign-in
+```
+
+Everything runs offline: accounts are saved on this computer, the one-time code is
+`123456`, and the "Sandbox inbox" button shows the emails that would have been sent. How to use the packages in
+another project: [`packages/feature_auth`](packages/feature_auth/README.md).
 
 ### Tests
 

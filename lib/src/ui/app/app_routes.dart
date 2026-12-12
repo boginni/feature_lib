@@ -2,12 +2,21 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../auth/routes/auth_action_route.dart';
+import '../auth/routes/email_verification_route.dart';
+import '../auth/routes/one_time_code_route.dart';
+import '../auth/routes/password_recovery_route.dart';
+import '../auth/routes/password_reset_route.dart';
+import '../auth/routes/sign_in_route.dart';
+import '../auth/routes/sign_up_route.dart';
 import '../history/history_route.dart';
 import '../shell/shell_routes.dart';
 import '../splash/splash_route.dart';
 
 class AppRoutes {
-  AppRoutes();
+  AppRoutes({this.initialPath = ''});
+
+  final String initialPath;
 
   GoRouter? _router;
 
@@ -15,7 +24,9 @@ class AppRoutes {
 
   GoRouter get routes {
     return _router ??= GoRouter(
-      initialLocation: SplashRoute().toPath(),
+      initialLocation: initialPath.isEmpty
+          ? SplashRoute().toPath()
+          : initialPath,
       navigatorKey: navigatorKey,
       routes: [
         CustomGoRoute(
@@ -26,6 +37,27 @@ class AppRoutes {
         ),
         CustomGoRoute(
           config: HistoryRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: SignInRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: SignUpRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: PasswordRecoveryRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: PasswordResetRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: OneTimeCodeRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: EmailVerificationRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: AuthActionRouteConfig(),
         ),
       ],
     );

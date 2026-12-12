@@ -31,10 +31,20 @@ dependencies:
   app_design_system:
     path: packages/app_design_system
 
+  feature_auth:
+    path: packages/feature_auth
+
+  firebase_auth_adapter:
+    path: packages/firebase_auth_adapter
+
+  sandbox_auth_adapter:
+    path: packages/sandbox_auth_adapter
+
   cupertino_icons: ^1.0.8
   dio: ^5.4.1
   google_fonts: ^8.0.2
   get_it: ^9.2.1
+  shared_preferences: ^2.5.0
 
 dev_dependencies:
   flutter_test:

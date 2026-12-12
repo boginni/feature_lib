@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'src/domain/environment.dart';
 import 'src/ui/app/app_dependencies.dart';
 import 'src/ui/app/app_routes.dart';
 import 'src/ui/app/app_widget.dart';
@@ -14,7 +15,7 @@ void main() {
     AppWidget(
       controller: AppController(
         AppDependencies.get(),
-        appRoutes: AppRoutes(),
+        appRoutes: AppRoutes(initialPath: Environment.initialPath),
       ),
     ),
   );

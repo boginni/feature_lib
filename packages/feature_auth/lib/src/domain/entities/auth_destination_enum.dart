@@ -1,0 +1,4 @@
+enum AuthDestinationEnum {
+  emailVerification,
+  home,
+}

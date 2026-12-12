@@ -1,0 +1,21 @@
+name: feature_auth
+description: "Sign-in, sign-up, password recovery, email verification and one-time code pages, with their logic, over any backend."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  error_handler_with_result:
+    path: ../error_handler_with_result
+  shared_preferences: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

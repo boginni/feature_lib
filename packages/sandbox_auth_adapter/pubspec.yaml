@@ -1,0 +1,22 @@
+name: sandbox_auth_adapter
+description: "A whole auth server inside the app, offline, for trying and testing the feature_auth pages."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  custom_auth_adapter:
+    path: ../custom_auth_adapter
+  feature_auth:
+    path: ../feature_auth
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

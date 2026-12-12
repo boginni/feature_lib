@@ -1,0 +1,293 @@
+import 'package:app_l10n/app_l10n.dart';
+import 'package:app_template/src/domain/repositories/device_runtime_repository.dart';
+import 'package:app_template/src/domain/repositories/shorten_url_repository.dart';
+import 'package:app_template/src/ui/app/app_dependencies.dart';
+import 'package:app_template/src/ui/app/app_routes.dart';
+import 'package:app_template/src/ui/app/controllers/app_controller.dart';
+import 'package:app_template/src/ui/app/controllers/app_store.dart';
+import 'package:app_template/src/ui/app/material_theme.dart';
+import 'package:app_template/src/ui/auth/sandbox/app_sandbox_inbox.dart';
+import 'package:app_template/src/ui/shell/shell_page.dart';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
+import 'package:feature_auth/feature_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
+
+class _MockDeviceRuntimeRepository extends Mock
+    implements DeviceRuntimeRepository {}
+
+class _MockShortenUrlRepository extends Mock implements ShortenUrlRepository {}
+
+void main() {
+  late SandboxInboxController inbox;
+  late SandboxAuthBackend backend;
+  late AuthAdapter adapter;
+
+  setUp(() {
+    inbox = SandboxInboxController(store: SandboxInboxStore());
+    backend = SandboxAuthBackend(
+      SandboxAccountsDatasource(InMemoryAuthSessionStorage()),
+      onMessageSent: inbox.receive,
+    );
+    adapter = SandboxAuthAdapter.create(InMemoryAuthSessionStorage(), backend);
+  });
+
+  tearDown(AppDependencies.restart);
+
+  Future<void> openApp(
+    WidgetTester tester,
+    String path, {
+    AuthAdapter? customAdapter,
+  }) async {
+    final shortenUrlRepository = _MockShortenUrlRepository();
+    when(
+      () => shortenUrlRepository.getRecentlyShortenedUrls(any()),
+    ).thenAnswer((_) async => const Result.success([]));
+
+    final appRoutes = AppRoutes();
+    AppDependencies.registerSingleton<AuthAdapter>(customAdapter ?? adapter);
+    AppDependencies.registerSingleton<DeviceRuntimeRepository>(
+      _MockDeviceRuntimeRepository(),
+    );
+    AppDependencies.registerSingleton<ShortenUrlRepository>(
+      shortenUrlRepository,
+    );
+    AppDependencies.registerSingleton(
+      AppController(AppStore(), appRoutes: appRoutes),
+    );
+
+    appRoutes.routes.go(path);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        locale: const Locale('en'),
+        localizationsDelegates: AppL10n.localizationsDelegates,
+        supportedLocales: AppL10n.supportedLocales,
+        theme: const MaterialTheme().getTheme(
+          ThemeData.light(),
+          usesCustomFont: false,
+        ),
+        routerConfig: appRoutes.routes,
+        builder: (context, child) => AppSandboxInbox(
+          controller: inbox,
+          router: appRoutes.routes,
+          child: child!,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Finder field(String label) => find.widgetWithText(TextField, label);
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    final target = find.text(text).last;
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'given a new user when signing up and confirming the email '
+    'then reaches the app',
+    (tester) async {
+      await openApp(tester, '/sign-in');
+      await tapText(tester, "I don't have an account");
+
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tester.enterText(field('Password'), 'secret1');
+      await tester.enterText(field('Confirm password'), 'secret1');
+      await tapText(tester, 'Create account');
+
+      expect(
+        find.textContaining('link sent to ana@example.com'),
+        findsOneWidget,
+      );
+
+      await tapText(tester, 'I verified my email');
+      expect(find.text('Email not verified yet'), findsOneWidget);
+
+      await tapText(tester, 'Sandbox inbox');
+      await tapText(tester, 'Verify your email');
+      expect(find.text('Your email is verified'), findsOneWidget);
+
+      await tapText(tester, 'Continue');
+      expect(find.byType(ShellPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given invalid fields when signing in or up '
+    'then shows each error and asks the server for nothing',
+    (tester) async {
+      await openApp(tester, '/sign-up');
+
+      await tester.enterText(field('Email'), 'ana');
+      await tester.enterText(field('Password'), '123');
+      await tester.enterText(field('Confirm password'), '456');
+      await tapText(tester, 'Create account');
+
+      expect(find.text('Enter a valid email'), findsOneWidget);
+      expect(
+        find.text('Password must have at least 6 characters'),
+        findsOneWidget,
+      );
+      expect(find.text('Passwords do not match'), findsOneWidget);
+      expect((await adapter.session.currentUser()).success, isNull);
+    },
+  );
+
+  testWidgets(
+    'given a wrong password when signing in '
+    'then explains it and stays on the page',
+    (tester) async {
+      await openApp(tester, '/sign-in');
+
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tester.enterText(field('Password'), 'wrong');
+      await tapText(tester, 'Sign in');
+
+      expect(find.text('Wrong email or password'), findsOneWidget);
+      expect(find.byType(SignInView), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a guest when upgrading from the URL '
+    'then keeps the same user id',
+    (tester) async {
+      await openApp(tester, '/sign-in');
+      await tapText(tester, 'Continue without an account');
+      expect(find.byType(ShellPage), findsOneWidget);
+      final guest = (await adapter.session.currentUser()).success!;
+
+      AppDependencies.get<AppController>().appRoutes.routes.go(
+        '/sign-up?upgrade=true',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Create an account to keep your data'), findsOneWidget);
+
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tester.enterText(field('Password'), 'secret1');
+      await tester.enterText(field('Confirm password'), 'secret1');
+      await tapText(tester, 'Create account');
+
+      final upgraded = (await adapter.session.currentUser()).success!;
+      expect(upgraded.id, guest.id);
+      expect(upgraded.isGuest, isFalse);
+    },
+  );
+
+  testWidgets(
+    'given an emailed code when typed wrong and then right '
+    'then signs in',
+    (tester) async {
+      await openApp(tester, '/one-time-code');
+
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tapText(tester, 'Send code');
+      expect(find.text('Enter the code sent to ana@example.com'), findsOne);
+
+      await tester.enterText(field('Code'), '000000');
+      await tapText(tester, 'Verify code');
+      expect(find.text('This code is incorrect'), findsOneWidget);
+
+      await tester.enterText(field('Code'), backend.oneTimeCode);
+      await tapText(tester, 'Verify code');
+      expect(find.byType(ShellPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a forgotten password when following the emailed link '
+    'then the new password signs in',
+    (tester) async {
+      await backend.signUp('ana@example.com', 'secret1');
+      await openApp(tester, '/password-recovery');
+
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tapText(tester, 'Send link');
+      expect(find.text('Check your email'), findsOneWidget);
+
+      await tapText(tester, 'Sandbox inbox');
+      await tapText(tester, 'Create a new password');
+      await tester.enterText(field('New password'), 'secret2');
+      await tester.enterText(field('Confirm password'), 'secret2');
+      await tapText(tester, 'Save new password');
+
+      expect(find.text('Password changed'), findsOneWidget);
+      final tokens = await backend.signIn('ana@example.com', 'secret2');
+      expect(tokens.user.email, 'ana@example.com');
+    },
+  );
+
+  testWidgets(
+    'given links without their code when opened '
+    'then each page copes',
+    (tester) async {
+      await openApp(tester, '/password-reset');
+      expect(find.text('Invalid link'), findsOneWidget);
+
+      AppDependencies.get<AppController>().appRoutes.routes.go(
+        '/email-verification',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Sign in to verify your email'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given an adapter with only Google when opening sign-in '
+    'then shows nothing else',
+    (tester) async {
+      await openApp(
+        tester,
+        '/sign-in',
+        customAdapter: AuthAdapter(
+          session: adapter.session,
+          provider: adapter.provider,
+        ),
+      );
+
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Sign in with a code'), findsNothing);
+      expect(find.text('Continue without an account'), findsNothing);
+
+      await tapText(tester, 'Continue with Google');
+      expect(find.byType(ShellPage), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a slow server when the page closes before the answer '
+    'then nothing breaks',
+    (tester) async {
+      final slowBackend = SandboxAuthBackend(
+        SandboxAccountsDatasource(InMemoryAuthSessionStorage()),
+        responseDelay: const Duration(seconds: 2),
+      );
+      await openApp(
+        tester,
+        '/one-time-code',
+        customAdapter: SandboxAuthAdapter.create(
+          InMemoryAuthSessionStorage(),
+          slowBackend,
+        ),
+      );
+
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tester.tap(find.text('Send code'));
+      await tester.pump(const Duration(milliseconds: 100));
+      AppDependencies.get<AppController>().appRoutes.routes.go(
+        '/password-recovery',
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(PasswordRecoveryView), findsOneWidget);
+    },
+  );
+}

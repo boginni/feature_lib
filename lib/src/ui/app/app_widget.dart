@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
 
+import '../../domain/environment.dart';
+import '../auth/sandbox/app_sandbox_inbox.dart';
 import 'app_dependencies.dart';
 import 'controllers/app_controller.dart';
 import 'material_theme.dart';
@@ -59,7 +61,13 @@ class _AppWidgetState extends State<AppWidget> {
           builder: (context, child) => ThemeRegistry(
             lightTheme: lightTheme,
             darkTheme: darkTheme,
-            child: child ?? const Offstage(),
+            child: Environment.usesSandboxAuth
+                ? AppSandboxInbox(
+                    controller: AppDependencies.get(),
+                    router: widget.controller.appRoutes.routes,
+                    child: child ?? const Offstage(),
+                  )
+                : child ?? const Offstage(),
           ),
         );
       },

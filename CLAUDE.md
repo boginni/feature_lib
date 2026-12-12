@@ -31,6 +31,8 @@ flutter analyze                   # template: 3 known issues (unused imports in 
 flutter test                      # template: 3 known failures, the example goldens (shorten_url_list_tile x2, home_page)
 flutter test --update-goldens
 flutter run --dart-define-from-file=.env
+flutter run --dart-define=USES_SANDBOX_AUTH=true --dart-define=INITIAL_PATH=/sign-in   # auth pages, no Firebase
+cd packages/firebase_auth_adapter && firebase emulators:exec --only auth --project demo-feature-auth "flutter test --run-skipped -t emulator"
 cd packages/app_l10n && flutter gen-l10n
 cd packages/app_assets && dart run scripts/generate_sources.dart
 ```
@@ -62,6 +64,16 @@ Each package is built to be **exported to another project as is**.
 | `app_l10n` | Strings (`.arb`) and `context.l10n` | — |
 | `app_assets` | Images, fonts and other assets | — |
 | `app_design_system` | Design-system widgets | `app_assets` |
+| `feature_auth` | Sign-in, sign-up, recovery, email verification and one-time code pages, their logic, and the auth contracts (`AuthAdapter`) | `error_handler_with_result` |
+| `firebase_auth_adapter` | `feature_auth` contracts over Firebase's REST API (no FlutterFire: it has no Linux support) | `feature_auth`, `error_handler_with_result` |
+| `custom_auth_adapter` | `feature_auth` contracts over your own server | `feature_auth`, `error_handler_with_result` |
+| `sandbox_auth_adapter` | An offline server inside the app, with an inbox for the emails and codes, for trying and testing; never in production | `custom_auth_adapter`, `feature_auth` |
+
+**Feature packages** (`feature_<name>`, with the next ones, such as payment, following `feature_auth`) are shared with other projects by path, so they also follow these rules:
+- `domain/` (entities, contracts), `data/` (storage, I/O) and `ui/` (stores, controllers, components, views). Contracts are split by capability, and each backend is its own `<backend>_<feature>_adapter` package that the feature package never imports.
+- They have no l10n and no router: texts and a navigator arrive through parameters. This app's strings live in `app_l10n`, and `lib/src/ui/auth/` is the reference integration.
+- They may only use what every copy of `error_handler_with_result` has (`Result`, `Failure`): a project with its own copy builds them against that one.
+- After changing a package's API, name it in its `CHANGELOG.md` and run `flutter analyze` in the projects that use it. Planned: `../vaibe_piano`, `../gestao_salao`, `../vaibe_roles`.
 
 - A package never imports the app (`package:app_template/...`, renamed per project) or another package's `lib/src`. Edges only along the table; keep the graph shallow and acyclic and justify new edges.
 - Each package is complete: own `pubspec.yaml` (`resolution: workspace`), `README.md`, `CHANGELOG.md`, barrel file `lib/<package>.dart`, and code generation run from inside it. Only `error_handler_with_result` has a `CHANGELOG.md` so far; add one when touching the others.
@@ -123,7 +135,7 @@ Every screen must open from a URL alone, like a web app.
 
 ### Configuration
 - Compile-time only, via `Environment` (`lib/src/domain/environment.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.
-- `TEMPLATE:` List the project's key settings (the template's example uses `BASE_URL`, `IS_PRODUCTION`, `FAVICON_PROXY`).
+- `TEMPLATE:` List the project's key settings (the template's example uses `BASE_URL`, `IS_PRODUCTION`, `FAVICON_PROXY`; auth uses `FIREBASE_API_KEY`, `AUTH_EMULATOR_HOST`, `USES_SANDBOX_AUTH`; `INITIAL_PATH` opens the app on any page).
 
 ### Tests
 - Mirror `lib/` under `test/src/`. Name tests `given ... when ... then ...`.
