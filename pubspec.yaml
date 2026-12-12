@@ -17,7 +17,7 @@ dependencies:
   intl: any
 
   custom_go_router:
-    path: packages/custom_go_router
+    path: ../feature_support_lib/packages/custom_go_router
 
   app_assets:
     path: packages/app_assets
@@ -26,13 +26,19 @@ dependencies:
     path: packages/app_l10n
 
   error_handler_with_result:
-    path: packages/error_handler_with_result
+    path: ../feature_support_lib/packages/error_handler_with_result
 
   app_design_system:
     path: packages/app_design_system
 
   feature_auth:
     path: packages/feature_auth
+
+  feature_settings:
+    path: packages/feature_settings
+
+  feature_settings_components:
+    path: packages/feature_settings_components
 
   firebase_auth_adapter:
     path: packages/firebase_auth_adapter

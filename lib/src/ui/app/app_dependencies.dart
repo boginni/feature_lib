@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_settings/feature_settings.dart';
 import 'package:firebase_auth_adapter/firebase_auth_adapter.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
@@ -14,7 +15,6 @@ import '../../external/interceptors/dio_failure_handling_interceptor.dart';
 import '../../external/provider/shorten_url_history_provider.dart';
 import '../../external/repositories/device_runtime_repository_impl.dart';
 import '../../external/repositories/shorten_url_repository_impl.dart';
-import 'controllers/app_store.dart';
 
 class AppDependencies {
   static final GetIt _app = GetIt.asNewInstance();
@@ -29,7 +29,6 @@ class AppDependencies {
     dio.interceptors.add(DioFailureHandlingInterceptor());
 
     i.registerSingleton(dio);
-    i.registerSingleton(AppStore());
 
     i.registerFactory(ShortenUrlHistoryProvider.new);
 
@@ -52,6 +51,22 @@ class AppDependencies {
 
     i.registerFactory<ShortenUrlRepository>(
       () => ShortenUrlRepositoryImpl(i.get()),
+    );
+
+    // --
+
+    i.registerFactory<SettingsStorage>(() {
+      final preferences = SharedPreferencesAsync();
+
+      return JsonTextSettingsStorage(
+        readText: () => preferences.getString('settings'),
+        writeText: (text) => preferences.setString('settings', text),
+      );
+    });
+
+    // A singleton: it holds the values, and the ones waiting to be saved.
+    i.registerLazySingleton(
+      () => Settings(i.get(), plugins: const [AppearanceSettingsPlugin()]),
     );
 
     // --

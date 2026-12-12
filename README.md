@@ -20,15 +20,18 @@ packages/
   app_assets/                # images and other assets + generated accessors
   app_design_system/         # shared widgets (atoms)
   app_l10n/                  # ARB files + generated localizations
-  custom_go_router/          # go_router wrapper
-  error_handler_with_result/ # Result / Failure types
   feature_auth/              # login pages, logic and contracts, for any backend
+  feature_settings/          # saved settings, without UI
+  feature_settings_components/ # rows and layouts for a settings page
   firebase_auth_adapter/     # Firebase behind the feature_auth contracts
   custom_auth_adapter/       # your own server behind them
   sandbox_auth_adapter/      # an offline server inside the app, for testing
 test/                        # unit and golden tests mirroring lib/src
 icons/                       # launcher icons for Android / iOS / Web
 ```
+
+`custom_go_router` (typed routes) and `error_handler_with_result` (`Result` / `Failure`)
+are shared with other projects: clone `feature_support_lib` next to this folder.
 
 ## Getting started
 
@@ -49,7 +52,8 @@ flutter run --dart-define=USES_SANDBOX_AUTH=true --dart-define=INITIAL_PATH=/sig
 
 Everything runs offline: accounts are saved on this computer, the one-time code is
 `123456`, and the "Sandbox inbox" button shows the emails that would have been sent. How to use the packages in
-another project: [`packages/feature_auth`](packages/feature_auth/README.md).
+another project: [`packages/feature_auth`](packages/feature_auth/README.md) and
+[`packages/feature_settings`](packages/feature_settings/README.md).
 
 ### Tests
 

@@ -16,7 +16,7 @@ As shipped, the template is a **Flutter app** (repo root) with Clean Architectur
 
 ## Existing code is the standard, read with context
 
-The hand-written base (`ui/app`, `ui/shell`, `ui/home`, `ui/history`, `ui/splash`, `domain`, `external`, and `packages/`) is the reference.
+The hand-written base (`ui/app`, `ui/shell`, `ui/settings`, `ui/home`, `ui/history`, `ui/splash`, `domain`, `external`, and `packages/`) is the reference.
 - The template's example code does not yet follow every rule below. Known gaps: `ui/history` imports `ui/home/controllers/shorten_history_store.dart`; `HomeStore` starts in `success` (its idle form is `initial`) and `SplashStore` in `loading`, with no `initial`; the analyzer and test failures listed under Commands. Follow the rules, not these gaps, and fix them when asked.
 - `TEMPLATE:` List areas that were grown quickly (proofs of concept) and are due for refactoring, so their patterns are not copied (mutable controllers, large pages, doc comments everywhere, prefixed l10n keys).
 - When a pattern conflicts with these rules or doesn't fit the need, point it out instead of quietly repeating or diverging from it.
@@ -59,24 +59,26 @@ Each package is built to be **exported to another project as is**.
 
 | Package | Holds | Depends on |
 | --- | --- | --- |
-| `error_handler_with_result` | `Result<T>`, `Failure` hierarchy | — |
-| `custom_go_router` | Typed routes over `go_router` | — |
 | `app_l10n` | Strings (`.arb`) and `context.l10n` | — |
 | `app_assets` | Images, fonts and other assets | — |
 | `app_design_system` | Design-system widgets | `app_assets` |
 | `feature_auth` | Sign-in, sign-up, recovery, email verification and one-time code pages, their logic, and the auth contracts (`AuthAdapter`) | `error_handler_with_result` |
+| `feature_settings` | Saved settings: typed values, defaults, changes as streams, delayed saving, and plugins declaring each app's own. Pure Dart, no UI and no state management | `error_handler_with_result` |
+| `feature_settings_components` | Rows, groups and layouts for a settings page, taking values and callbacks | — |
 | `firebase_auth_adapter` | `feature_auth` contracts over Firebase's REST API (no FlutterFire: it has no Linux support) | `feature_auth`, `error_handler_with_result` |
 | `custom_auth_adapter` | `feature_auth` contracts over your own server | `feature_auth`, `error_handler_with_result` |
 | `sandbox_auth_adapter` | An offline server inside the app, with an inbox for the emails and codes, for trying and testing; never in production | `custom_auth_adapter`, `feature_auth` |
 
+`error_handler_with_result` (`Result<T>`, the `Failure` hierarchy) and `custom_go_router` (typed routes over `go_router`) come from `../feature_support_lib/packages/`, by path, shared with the other projects; change them there.
+
 **Feature packages** (`feature_<name>`, with the next ones, such as payment, following `feature_auth`) are shared with other projects by path, so they also follow these rules:
 - `domain/` (entities, contracts), `data/` (storage, I/O) and `ui/` (stores, controllers, components, views). Contracts are split by capability, and each backend is its own `<backend>_<feature>_adapter` package that the feature package never imports.
-- They have no l10n and no router: texts and a navigator arrive through parameters. This app's strings live in `app_l10n`, and `lib/src/ui/auth/` is the reference integration.
-- They may only use what every copy of `error_handler_with_result` has (`Result`, `Failure`): a project with its own copy builds them against that one.
-- After changing a package's API, name it in its `CHANGELOG.md` and run `flutter analyze` in the projects that use it. Planned: `../vaibe_piano`, `../gestao_salao`, `../vaibe_roles`.
+- They have no l10n and no router: texts and a navigator arrive through parameters. This app's strings live in `app_l10n`, and `lib/src/ui/auth/` and `lib/src/ui/settings/` are the reference integrations.
+- They may only use `Result` and `Failure` from `error_handler_with_result`: `../vaibe_roles` still has its own copy, with nothing else in it.
+- After changing a package's API, name it in its `CHANGELOG.md` and run `flutter analyze` in the projects that use it. `feature_settings` and `feature_settings_components`: `../project_tracker` and `../app_template`. Planned for `feature_auth`: `../vaibe_piano`, `../gestao_salao`, `../vaibe_roles`.
 
 - A package never imports the app (`package:app_template/...`, renamed per project) or another package's `lib/src`. Edges only along the table; keep the graph shallow and acyclic and justify new edges.
-- Each package is complete: own `pubspec.yaml` (`resolution: workspace`), `README.md`, `CHANGELOG.md`, barrel file `lib/<package>.dart`, and code generation run from inside it. Only `error_handler_with_result` has a `CHANGELOG.md` so far; add one when touching the others.
+- Each package is complete: own `pubspec.yaml` (`resolution: workspace`), `README.md`, `CHANGELOG.md`, barrel file `lib/<package>.dart`, and code generation run from inside it. The `app_*` packages have no `CHANGELOG.md` yet; add one when touching them.
 - Reusable-outside-the-app things (strings, assets, generic widgets, infrastructure) belong in packages; app business logic stays in `lib/`.
 - Use the packages: UI text goes in **both** `packages/app_l10n/lib/src/l10n/intl_en.arb` and `intl_pt.arb` via `context.l10n.<key>` (no hard-coded strings); assets go in `app_assets`, not the app `pubspec.yaml`; prefer design-system components and theme values over inline ones.
 - **Strings (l10n):**
@@ -126,12 +128,18 @@ Every screen must open from a URL alone, like a web app.
 - Navigate with typed routes (`context.goToRoute(XRoute(...))`, `context.pushRoute(...)`), never raw paths.
 
 ### Dependency injection
-- Register datasources and repositories in `AppDependencies._init` as `registerFactory<Interface>(() => Impl(i.get(), ...))`, grouped with `// --` separators. Never controllers or stores (except app-wide `AppStore`); routes build those.
+- Register datasources and repositories in `AppDependencies._init` as `registerFactory<Interface>(() => Impl(i.get(), ...))`, grouped with `// --` separators. Never controllers or stores; routes build those, and `main.dart` the app-wide ones.
 - Debug/mock variants are chosen at registration by an `Environment` flag, never `if (mock)` inside production classes.
 - **Scoped containers:** a route group can own a `GetIt.asNewInstance()` container (`ui/shell/shell_dependencies.dart`) for things shared only within it. New contexts with shared state get `<context>_dependencies.dart` next to their routes file.
 - **Locator-resolved dependencies are positional, interface-typed params** in every layer: `ShortenUrlRepositoryImpl(i.get())`, `HomeController(AppDependencies.get(), AppDependencies.get(), store: store, ...)`. Everything the caller builds or chooses (stores, child controllers, `appController`, route params) is `required` named.
 - **Only routes use a service locator.** Exceptions: the containers' own registration and bootstrap in `main.dart`. Deeper dependencies are passed through constructors from the route.
 - **Defaults come through the constructor, not from statics.** A value a class uses that could ever vary (a timeout, a page size, a delay) is a constructor parameter with a default (`this.pageSize = 20`), not a `static const` read inside the class, so callers and tests can change it.
+
+### Settings
+- Saved settings (theme, language and the app's own) go through `feature_settings` (`../feature_lib/packages/`, see its `README.md`): typed values, defaults, saving and changes as streams. Don't write a settings store, repository or storage by hand.
+- The app declares its own in one `SettingsPlugin` in `domain/settings/` (this app has none of its own yet). To add one, declare it there and list it in `settings`; read it with `settings.get(...)`, change it with `settings.set(...)`, and react to it with `settings.watch(...)`.
+- There is one `Settings`, a singleton in `AppDependencies`, loaded in `main.dart` before the first frame. `AppWidget` saves what waits before the app closes.
+- The page is the app's own (`ui/settings`), built from `feature_settings_components`: rows, groups and layouts that take values and callbacks and know nothing about `feature_settings`. Use its rows before writing one; when one is missing, suggest adding it there.
 
 ### Configuration
 - Compile-time only, via `Environment` (`lib/src/domain/environment.dart`, `String/bool.fromEnvironment`) fed by `--dart-define-from-file=.env`. New keys go in `.env` and `example.env`.

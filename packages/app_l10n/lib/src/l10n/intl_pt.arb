@@ -83,5 +83,14 @@
     "passwords_do_not_match": "As senhas não são iguais",
     "sandbox_inbox": "Caixa de entrada de teste",
     "no_messages_yet": "Nenhuma mensagem ainda",
-    "code_cannot_be_empty": "O código não pode estar vazio"
+    "code_cannot_be_empty": "O código não pode estar vazio",
+    "settings": "Configurações",
+    "appearance": "Aparência",
+    "theme": "Tema",
+    "language": "Idioma",
+    "system_language": "Idioma do sistema",
+    "could_not_load_or_save_settings": "Não foi possível carregar ou salvar as configurações",
+    "system_theme": "Sistema",
+    "light_theme": "Claro",
+    "dark_theme": "Escuro"
 }

@@ -4,12 +4,12 @@ import 'package:app_template/src/domain/repositories/shorten_url_repository.dart
 import 'package:app_template/src/ui/app/app_dependencies.dart';
 import 'package:app_template/src/ui/app/app_routes.dart';
 import 'package:app_template/src/ui/app/controllers/app_controller.dart';
-import 'package:app_template/src/ui/app/controllers/app_store.dart';
 import 'package:app_template/src/ui/app/material_theme.dart';
 import 'package:app_template/src/ui/auth/sandbox/app_sandbox_inbox.dart';
 import 'package:app_template/src/ui/shell/shell_page.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -55,7 +55,13 @@ void main() {
       shortenUrlRepository,
     );
     AppDependencies.registerSingleton(
-      AppController(AppStore(), appRoutes: appRoutes),
+      AppController(
+        Settings(
+          InMemorySettingsStorage(),
+          plugins: const [AppearanceSettingsPlugin()],
+        ),
+        appRoutes: appRoutes,
+      ),
     );
 
     appRoutes.routes.go(path);

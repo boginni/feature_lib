@@ -5,6 +5,7 @@ import 'package:app_l10n/app_l10n.dart';
 
 import '../../../domain/dto/entities/shortened_url_entity.dart';
 import '../../history/history_route.dart';
+import '../../settings/settings_route.dart';
 import '../components/home_header_component.dart';
 import '../components/shorten_history/shorten_history_empty_component.dart';
 import '../components/shorten_history/shorten_history_failure_component.dart';
@@ -98,6 +99,13 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.app_title),
+        actions: [
+          IconButton(
+            tooltip: context.l10n.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.pushRoute(SettingsRoute()),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.history),

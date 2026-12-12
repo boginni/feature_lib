@@ -10,6 +10,7 @@ import '../auth/routes/password_reset_route.dart';
 import '../auth/routes/sign_in_route.dart';
 import '../auth/routes/sign_up_route.dart';
 import '../history/history_route.dart';
+import '../settings/settings_route.dart';
 import '../shell/shell_routes.dart';
 import '../splash/splash_route.dart';
 
@@ -37,6 +38,9 @@ class AppRoutes {
         ),
         CustomGoRoute(
           config: HistoryRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: SettingsRouteConfig(),
         ),
         CustomGoRoute(
           config: SignInRouteConfig(),

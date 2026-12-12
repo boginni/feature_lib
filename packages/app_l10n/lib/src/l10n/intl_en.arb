@@ -84,5 +84,14 @@
     "passwords_do_not_match": "Passwords do not match",
     "sandbox_inbox": "Sandbox inbox",
     "no_messages_yet": "No messages yet",
-    "code_cannot_be_empty": "Code cannot be empty"
+    "code_cannot_be_empty": "Code cannot be empty",
+    "settings": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "language": "Language",
+    "system_language": "System language",
+    "could_not_load_or_save_settings": "Could not load or save the settings",
+    "system_theme": "System",
+    "light_theme": "Light",
+    "dark_theme": "Dark"
 }
