@@ -57,7 +57,7 @@ class _PasswordResetViewState extends State<PasswordResetView> {
               onToggleVisibility: controller.togglePasswordVisibility,
               onSubmit: controller.saveNewPassword,
             ),
-            PasswordResetStoreInvalidParamsState() => AuthMessageComponent(
+            PasswordResetStoreFailureState() => AuthMessageComponent(
               icon: Icons.link_off,
               title: texts.invalidLink,
               description: texts.thisLinkIsInvalidOrHasExpired,

@@ -2,8 +2,8 @@ import '../../domain/entities/auth_adapter.dart';
 import '../../domain/entities/auth_user_entity.dart';
 import '../../domain/entities/one_time_code_challenge_entity.dart';
 import '../../domain/entities/one_time_code_channel_enum.dart';
-import '../../domain/logic/auth_destination_resolver.dart';
-import '../../domain/logic/auth_fields_validator.dart';
+import '../../domain/logic/auth_destination_settings.dart';
+import '../../domain/logic/auth_fields_format.dart';
 import 'auth_submission_controller.dart';
 import 'one_time_code_store.dart';
 
@@ -11,14 +11,14 @@ class OneTimeCodeController {
   const OneTimeCodeController(
     this.adapter, {
     required this.store,
-    this.validator = const AuthFieldsValidator(),
-    this.destinationResolver = const AuthDestinationResolver(),
+    this.fieldsFormat = const AuthFieldsFormat(),
+    this.destinationSettings = const AuthDestinationSettings(),
   });
 
   final AuthAdapter adapter;
   final OneTimeCodeStore store;
-  final AuthFieldsValidator validator;
-  final AuthDestinationResolver destinationResolver;
+  final AuthFieldsFormat fieldsFormat;
+  final AuthDestinationSettings destinationSettings;
 
   OneTimeCodeChannelEnum get channel =>
       adapter.oneTimeCode?.channel ?? OneTimeCodeChannelEnum.email;
@@ -27,14 +27,14 @@ class OneTimeCodeController {
     final typedDestination = store.destinationController.text.trim();
     final destination = switch (channel) {
       OneTimeCodeChannelEnum.email => typedDestination,
-      OneTimeCodeChannelEnum.phone => validator.normalizePhoneNumber(
+      OneTimeCodeChannelEnum.phone => fieldsFormat.normalizePhoneNumber(
         typedDestination,
       ),
     };
 
     store.fieldErrors = switch (channel) {
-      OneTimeCodeChannelEnum.email => validator.validateEmail(destination),
-      OneTimeCodeChannelEnum.phone => validator.validatePhoneNumber(
+      OneTimeCodeChannelEnum.email => fieldsFormat.validateEmail(destination),
+      OneTimeCodeChannelEnum.phone => fieldsFormat.validatePhoneNumber(
         destination,
       ),
     };
@@ -54,7 +54,8 @@ class OneTimeCodeController {
     OneTimeCodeChallengeEntity challenge,
   ) async {
     final code = store.codeController.text.trim();
-    store.fieldErrors = validator.validateCode(code);
+
+    store.fieldErrors = fieldsFormat.validateCode(code);
 
     if (store.fieldErrors.isNotEmpty) {
       return null;
@@ -89,7 +90,7 @@ class OneTimeCodeController {
 
     if (canShowCodeField) {
       store.codeController.clear();
-      store.state = OneTimeCodeStoreState.codeRequested(result!.success);
+      store.state = OneTimeCodeStoreState.success(result!.success);
     }
 
     return wasCodeSent;

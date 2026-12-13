@@ -9,12 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 const _emulatorHost = '127.0.0.1:9099';
 const _projectId = 'demo-feature-auth';
 
-class _FakeRecaptcha implements PhoneVerificationTokenSource {
+class _FakeRecaptcha implements PhoneVerificationTokenDatasource {
   @override
   Future<String> requestRecaptchaToken(String phoneNumber) async => 'ignored';
 }
 
-class _FakeGoogle implements ProviderCredentialSource {
+class _FakeGoogle implements ProviderCredentialDatasource {
   @override
   Future<ProviderCredentialEntity> requestCredential() async {
     return const ProviderCredentialEntity(
@@ -26,18 +26,18 @@ class _FakeGoogle implements ProviderCredentialSource {
 
 void main() {
   final dio = Dio();
-  late InMemoryAuthSessionStorage storage;
+  late InMemoryAuthSessionDatasource storage;
   late AuthAdapter adapter;
 
-  AuthAdapter createAdapter() => FirebaseAuthAdapter.create(
+  AuthAdapter createAdapter() => createFirebaseAuthAdapter(
     dio,
     storage,
     settings: const FirebaseAuthSettingsEntity(
       apiKey: 'fake-key',
       emulatorHost: _emulatorHost,
     ),
-    credentialSources: {AuthProviderEnum.google: _FakeGoogle()},
-    phoneVerificationTokenSource: _FakeRecaptcha(),
+    credentialDatasources: {AuthProviderEnum.google: _FakeGoogle()},
+    phoneVerificationTokenDatasource: _FakeRecaptcha(),
   );
 
   Future<List<dynamic>> emulatorList(String path, String key) async {
@@ -58,7 +58,7 @@ void main() {
     await dio.delete<void>(
       'http://$_emulatorHost/emulator/v1/projects/$_projectId/accounts',
     );
-    storage = InMemoryAuthSessionStorage();
+    storage = InMemoryAuthSessionDatasource();
     adapter = createAdapter();
   });
 

@@ -48,9 +48,9 @@ class SettingsGroupComponent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (index, child) in children.indexed) ...[
+              for (var index = 0; index < children.length; index++) ...[
                 if (index > 0) const Divider(height: 1),
-                child,
+                children[index],
               ],
             ],
           ),

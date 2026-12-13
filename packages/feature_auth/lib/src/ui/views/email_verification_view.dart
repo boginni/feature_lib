@@ -92,9 +92,12 @@ class _EmailVerificationViewState extends State<EmailVerificationView> {
             EmailVerificationStoreLoadingState() => const Center(
               child: CircularProgressIndicator(),
             ),
-            EmailVerificationStoreWaitingState(:final email) =>
+            EmailVerificationStoreSuccessState(
+              :final user?,
+              isVerified: false,
+            ) =>
               EmailVerificationWaitingComponent(
-                email: email,
+                email: user.email,
                 submission: store.submission,
                 texts: texts,
                 onCheckVerification: onCheckVerification,
@@ -113,7 +116,7 @@ class _EmailVerificationViewState extends State<EmailVerificationView> {
                     ? navigator.openSignIn(context)
                     : navigator.openHome(context, user),
               ),
-            EmailVerificationStoreSignedOutState() => AuthMessageComponent(
+            EmailVerificationStoreEmptyState() => AuthMessageComponent(
               icon: Icons.lock_outline,
               title: texts.verifyYourEmail,
               description: texts.signInToVerifyYourEmail,

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../domain/entities/auth_failure_reason_enum.dart';
 import '../../domain/entities/auth_field_error_enum.dart';
 import 'auth_submission_store.dart';
 import 'disposal_safe_notifier.dart';
@@ -57,8 +58,8 @@ sealed class PasswordResetStoreState {
   const factory PasswordResetStoreState.initial() =
       PasswordResetStoreInitialState;
 
-  const factory PasswordResetStoreState.invalidParams() =
-      PasswordResetStoreInvalidParamsState;
+  const factory PasswordResetStoreState.failure(AuthFailureReasonEnum reason) =
+      PasswordResetStoreFailureState;
 
   const factory PasswordResetStoreState.success() =
       PasswordResetStoreSuccessState;
@@ -68,8 +69,10 @@ class PasswordResetStoreInitialState extends PasswordResetStoreState {
   const PasswordResetStoreInitialState();
 }
 
-class PasswordResetStoreInvalidParamsState extends PasswordResetStoreState {
-  const PasswordResetStoreInvalidParamsState();
+class PasswordResetStoreFailureState extends PasswordResetStoreState {
+  const PasswordResetStoreFailureState(this.reason);
+
+  final AuthFailureReasonEnum reason;
 }
 
 class PasswordResetStoreSuccessState extends PasswordResetStoreState {

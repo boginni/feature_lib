@@ -9,8 +9,8 @@ class AuthSubmissionController {
 
   final AuthSubmissionStore store;
 
-  // A null request means the adapter does not offer this method. Expected
-  // failures are shown to the user; the others also reach the global handler.
+  /// A null request means the adapter does not offer this method. Expected
+  /// failures are shown to the user; the others also reach the global handler.
   Future<Result<T>?> submit<T>(
     Future<Result<T>>? Function() request,
   ) async {

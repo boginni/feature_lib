@@ -24,7 +24,7 @@ class SliderSettingTile extends StatelessWidget {
   final double max;
   final String valueLabel;
 
-  // While it is dragged. Null disables it.
+  /// While it is dragged. Null disables it.
   final ValueChanged<double>? onChanged;
   final ValueChanged<double>? onChangeEnd;
   final int? divisions;

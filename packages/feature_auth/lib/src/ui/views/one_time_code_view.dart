@@ -46,7 +46,7 @@ class _OneTimeCodeViewState extends State<OneTimeCodeView> {
 
     navigator.openDestination(
       context,
-      controller.destinationResolver.destinationFor(user),
+      controller.destinationSettings.destinationFor(user),
       user,
     );
   }
@@ -80,7 +80,7 @@ class _OneTimeCodeViewState extends State<OneTimeCodeView> {
               onSubmit: controller.requestCode,
               onBackToSignIn: () => navigator.openSignIn(context),
             ),
-            OneTimeCodeStoreCodeRequestedState(:final challenge) =>
+            OneTimeCodeStoreSuccessState(:final challenge) =>
               OneTimeCodeEntryComponent(
                 store: store,
                 challenge: challenge,

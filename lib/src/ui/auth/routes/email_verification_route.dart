@@ -43,7 +43,7 @@ class EmailVerificationRoute extends AppRoute {
         store: store,
         code: code,
       ),
-      settings: AppAuthSettings.view,
+      settings: const AppAuthSettings().view,
     );
   }
 }

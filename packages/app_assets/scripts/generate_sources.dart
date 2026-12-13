@@ -13,10 +13,10 @@ void main() {
     return;
   }
 
-  // 1. Setup Directory Structure
+  /// 1. Setup Directory Structure
   Directory(srcDir).createSync(recursive: true);
 
-  // 2. Generate const.dart
+  /// 2. Generate const.dart
   File('$outputDir/const.dart').writeAsStringSync(
     "const packageName = '$packageName';\n",
   );
@@ -27,7 +27,7 @@ void main() {
   for (final subDir in subDirs) {
     final folderName = subDir.uri.pathSegments.reversed.elementAt(1);
     final className = 'AppAssets${_capitalize(folderName)}';
-    final dartFileName = 'app_assets_$folderName.dart';
+    final dartFileName = 'app_assets_$folderName.g.dart';
 
     final buffer = StringBuffer();
     buffer.writeln('// GENERATED CODE - DO NOT MODIFY BY HAND');
@@ -107,7 +107,8 @@ void main() {
 
   // 3. Generate ds_assets.dart (The Barrel File)
   final barrelBuffer = StringBuffer();
-  barrelBuffer.writeln('// GENERATED CODE - DO NOT MODIFY BY HAND');
+  barrelBuffer.writeln('/// GENERATED CODE - DO NOT MODIFY BY HAND');
+  barrelBuffer.writeln('library;\n');
   for (final file in generatedFiles) {
     barrelBuffer.writeln("export 'src/$file';");
   }
@@ -134,7 +135,9 @@ String _toCamelCase(String input, Set<String> existingNames) {
   final sanitized = input.replaceAll(RegExp('[^a-zA-Z0-9_]'), '');
   final parts = sanitized.split('_').where((e) => e.isNotEmpty).toList();
 
-  if (parts.isEmpty) return 'unnamedAsset';
+  if (parts.isEmpty) {
+    return 'unnamedAsset';
+  }
 
   var camel =
       parts.first.toLowerCase() +

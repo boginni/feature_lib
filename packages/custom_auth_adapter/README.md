@@ -3,12 +3,12 @@
 Your own server behind the `feature_auth` contracts. Implement one small interface per thing the server does; the pages hide the rest.
 
 ```dart
-class MyServer implements AuthTokensSource, CustomEmailPasswordBackend {
+class MyServer implements AuthTokensDatasource, CustomEmailPasswordDatasource {
   // Call the server, return AuthTokensEntity, throw AuthFailure.
 }
 
-final auth = CustomAuthAdapter.create(
-  PreferencesAuthSessionStorage(SharedPreferencesAsync()),
+final auth = createCustomAuthAdapter(
+  PreferencesAuthSessionDatasource(SharedPreferencesAsync()),
   myServer,
   emailPassword: myServer,
 );
@@ -16,13 +16,13 @@ final auth = CustomAuthAdapter.create(
 
 | Interface | Adds |
 | --- | --- |
-| `AuthTokensSource` (required) | Refreshing tokens, reloading the user, signing out |
-| `CustomEmailPasswordBackend` | Email and password |
-| `CustomGuestBackend` | Guests and their upgrade |
-| `CustomPasswordRecoveryBackend` | Recovering the password |
-| `CustomEmailVerificationBackend` | Verifying the email |
-| `CustomOneTimeCodeBackend` | Codes by email or phone |
-| `CustomProviderBackend` | Google and others |
+| `AuthTokensDatasource` (required) | Refreshing tokens, reloading the user, signing out |
+| `CustomEmailPasswordDatasource` | Email and password |
+| `CustomGuestDatasource` | Guests and their upgrade |
+| `CustomPasswordRecoveryDatasource` | Recovering the password |
+| `CustomEmailVerificationDatasource` | Verifying the email |
+| `CustomOneTimeCodeDatasource` | Codes by email or phone |
+| `CustomProviderDatasource` | Google and others |
 
 Backends throw `AuthFailure` with a reason the pages can explain. `sessionExpired` and `userDisabled` sign the user out. The adapter stores the session, refreshes it and turns exceptions into `Result`.
 

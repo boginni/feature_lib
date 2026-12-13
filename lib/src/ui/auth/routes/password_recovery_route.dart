@@ -39,7 +39,7 @@ class PasswordRecoveryRoute extends AppRoute {
         AppDependencies.get(),
         store: store,
       ),
-      settings: AppAuthSettings.view,
+      settings: const AppAuthSettings().view,
     );
   }
 }

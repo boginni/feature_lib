@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/sandbox_message_entity.dart';
-import '../../domain/entities/sandbox_message_kind_enum.dart';
 import '../entities/sandbox_inbox_texts_entity.dart';
+import 'sandbox_message_tile.dart';
 
 class SandboxInboxMessagesComponent extends StatelessWidget {
   const SandboxInboxMessagesComponent({
@@ -31,23 +31,15 @@ class SandboxInboxMessagesComponent extends StatelessWidget {
             : ListView(
                 shrinkWrap: true,
                 children: [
-                  for (final message in messages) _tileFor(message),
+                  for (final message in messages)
+                    SandboxMessageTile(
+                      message: message,
+                      texts: texts,
+                      onOpenLink: onOpenLink,
+                    ),
                 ],
               ),
       ),
-    );
-  }
-
-  Widget _tileFor(SandboxMessageEntity message) {
-    final isOneTimeCode = message.kind == SandboxMessageKindEnum.oneTimeCode;
-
-    return ListTile(
-      title: Text(texts.messageKind(message.kind)),
-      subtitle: Text(message.destination),
-      trailing: isOneTimeCode
-          ? Text(message.code)
-          : const Icon(Icons.open_in_new),
-      onTap: isOneTimeCode ? null : () => onOpenLink(message),
     );
   }
 }

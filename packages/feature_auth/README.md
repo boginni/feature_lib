@@ -17,13 +17,13 @@ An `AuthAdapter` is a bundle of small contracts. Only `session` is required, and
 
 | Piece | Contract |
 | --- | --- |
-| `session` | `AuthSession`: the user, the access token for your server, sign out |
-| `emailPassword` | `EmailPasswordAuth` |
-| `guest` | `GuestAuth` |
-| `passwordRecovery` | `PasswordRecoveryAuth` |
-| `emailVerification` | `EmailVerificationAuth` |
-| `oneTimeCode` | `OneTimeCodeAuth` |
-| `provider` | `ProviderAuth` |
+| `session` | `AuthSessionRepository`: the user, the access token for your server, sign out |
+| `emailPassword` | `EmailPasswordAuthRepository` |
+| `guest` | `GuestAuthRepository` |
+| `passwordRecovery` | `PasswordRecoveryAuthRepository` |
+| `emailVerification` | `EmailVerificationAuthRepository` |
+| `oneTimeCode` | `OneTimeCodeAuthRepository` |
+| `provider` | `ProviderAuthRepository` |
 
 `firebase_auth_adapter`, `custom_auth_adapter` (your own server) and `sandbox_auth_adapter` (offline, for testing) build the bundle. To change one piece, swap it:
 
@@ -31,7 +31,7 @@ An `AuthAdapter` is a bundle of small contracts. Only `session` is required, and
 final auth = firebaseAuth.copyWith(passwordRecovery: MyPasswordRecovery());
 ```
 
-A swapped piece that signs someone in must save into the same session; see `OneTimeCodeServer` in `firebase_auth_adapter` for codes from your own server.
+A swapped piece that signs someone in must save into the same session; see `OneTimeCodeDatasource` in `firebase_auth_adapter` for codes from your own server.
 
 ## Using it in a project
 
@@ -47,12 +47,12 @@ dependencies:
 2. Copy `lib/src/ui/auth/` from this repo's app (texts, navigator, settings, routes) and its keys from `app_l10n`.
 3. Register the routes, and send signed-out users to `/sign-in` with `auth.session.currentUser()` or `watchUser()`.
 
-`AuthDestinationResolver(requiresVerifiedEmail: true)` sends unverified users to the verification page after signing in. It decides navigation only: real protection belongs in your server or Firestore rules.
+`AuthDestinationSettings(requiresVerifiedEmail: true)` sends unverified users to the verification page after signing in. It decides navigation only: real protection belongs in your server or Firestore rules.
 
 `AuthViewSettings` also takes a `headerBuilder` (your logo) and a `providerIconBuilder`. Everything else follows the app's `ThemeData`.
 
 ## Good to know
 
 - `currentUser()` reads the stored user, so it works offline. `accessToken()` refreshes when needed. `reloadUser()` asks the server.
-- `PreferencesAuthSessionStorage` keeps the tokens in plain preferences. Implement `AuthSessionStorage` over a secure storage if the app needs more.
+- `PreferencesAuthSessionDatasource` keeps the tokens in plain preferences. Implement `AuthSessionDatasource` over a secure storage if the app needs more.
 - Expected failures (wrong password, no connection) are shown on the page. Unexpected ones (`isFatal`) are also thrown to the app's global error handler.

@@ -3,29 +3,30 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/material.dart';
 import 'package:app_design_system/app_design_system.dart';
 import 'package:app_l10n/app_l10n.dart';
+import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
 
-import '../../domain/environment.dart';
-import '../auth/sandbox/app_sandbox_inbox.dart';
-import 'app_dependencies.dart';
+import '../auth/sandbox/app_sandbox_inbox_widget.dart';
 import 'controllers/app_controller.dart';
+import 'extensions/theme_data_extensions.dart';
 import 'extensions/appearance_settings_extensions.dart';
-import 'material_theme.dart';
 
 class AppWidget extends StatefulWidget {
   const AppWidget({
     super.key,
     required this.controller,
+    required this.sandboxInboxController,
   });
 
   final AppController controller;
+
+  /// Null unless the app signs in against the sandbox.
+  final SandboxInboxController? sandboxInboxController;
 
   @override
   State<AppWidget> createState() => _AppWidgetState();
 }
 
 class _AppWidgetState extends State<AppWidget> {
-  final theme = const MaterialTheme();
-
   late final AppLifecycleListener lifecycle;
 
   @override
@@ -35,7 +36,6 @@ class _AppWidgetState extends State<AppWidget> {
       onHide: widget.controller.saveSettings,
       onExitRequested: onExitRequested,
     );
-    AppDependencies.registerSingleton(widget.controller);
     WidgetsBinding.instance.addPostFrameCallback(
       (timeStamp) {
         init();
@@ -57,17 +57,15 @@ class _AppWidgetState extends State<AppWidget> {
     super.dispose();
   }
 
-  ThemeData get lightTheme => theme.getTheme(
-    ThemeData.light(useMaterial3: true),
-  );
+  ThemeData get lightTheme =>
+      ThemeData.light(useMaterial3: true).withAppTheme();
 
-  ThemeData get darkTheme => theme.getTheme(
-    ThemeData.dark(useMaterial3: true),
-  );
+  ThemeData get darkTheme => ThemeData.dark(useMaterial3: true).withAppTheme();
 
   @override
   Widget build(BuildContext context) {
     final settings = widget.controller.settings;
+    final sandboxInboxController = widget.sandboxInboxController;
 
     return StreamBuilder(
       stream: settings.changes,
@@ -78,20 +76,22 @@ class _AppWidgetState extends State<AppWidget> {
           theme: lightTheme,
           darkTheme: darkTheme,
           themeMode: settings.themeMode,
-          supportedLocales: AppL10n.supportedLocales,
-          localizationsDelegates: AppL10n.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           routerConfig: widget.controller.appRoutes.routes,
-          builder: (context, child) => ThemeRegistry(
-            lightTheme: lightTheme,
-            darkTheme: darkTheme,
-            child: Environment.usesSandboxAuth
-                ? AppSandboxInbox(
-                    controller: AppDependencies.get(),
-                    router: widget.controller.appRoutes.routes,
-                    child: child ?? const Offstage(),
-                  )
-                : child ?? const Offstage(),
-          ),
+          builder: (context, child) {
+            return ThemeRegistryWidget(
+              lightTheme: lightTheme,
+              darkTheme: darkTheme,
+              child: sandboxInboxController == null
+                  ? child ?? const Offstage()
+                  : AppSandboxInboxWidget(
+                      controller: sandboxInboxController,
+                      router: widget.controller.appRoutes.routes,
+                      child: child ?? const Offstage(),
+                    ),
+            );
+          },
         );
       },
     );

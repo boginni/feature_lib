@@ -3,8 +3,8 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import '../../domain/entities/auth_adapter.dart';
 import '../../domain/entities/auth_provider_enum.dart';
 import '../../domain/entities/auth_user_entity.dart';
-import '../../domain/logic/auth_destination_resolver.dart';
-import '../../domain/logic/auth_fields_validator.dart';
+import '../../domain/logic/auth_destination_settings.dart';
+import '../../domain/logic/auth_fields_format.dart';
 import 'auth_submission_controller.dart';
 import 'sign_in_store.dart';
 
@@ -12,14 +12,14 @@ class SignInController {
   const SignInController(
     this.adapter, {
     required this.store,
-    this.validator = const AuthFieldsValidator(),
-    this.destinationResolver = const AuthDestinationResolver(),
+    this.fieldsFormat = const AuthFieldsFormat(),
+    this.destinationSettings = const AuthDestinationSettings(),
   });
 
   final AuthAdapter adapter;
   final SignInStore store;
-  final AuthFieldsValidator validator;
-  final AuthDestinationResolver destinationResolver;
+  final AuthFieldsFormat fieldsFormat;
+  final AuthDestinationSettings destinationSettings;
 
   void togglePasswordVisibility() {
     store.isPasswordVisible = !store.isPasswordVisible;
@@ -30,26 +30,30 @@ class SignInController {
     final password = store.passwordController.text;
 
     store.fieldErrors = {
-      ...validator.validateEmail(email),
-      ...validator.validateExistingPassword(password),
+      ...fieldsFormat.validateEmail(email),
+      ...fieldsFormat.validateExistingPassword(password),
     };
 
     if (store.fieldErrors.isNotEmpty) {
       return null;
     }
 
-    return _authenticate(() => adapter.emailPassword?.signIn(email, password));
+    return _authenticateWith(
+      () => adapter.emailPassword?.signIn(email, password),
+    );
   }
 
   Future<AuthUserEntity?> signInWithProvider(AuthProviderEnum provider) {
-    return _authenticate(() => adapter.provider?.signInWithProvider(provider));
+    return _authenticateWith(
+      () => adapter.provider?.signInWithProvider(provider),
+    );
   }
 
   Future<AuthUserEntity?> continueAsGuest() {
-    return _authenticate(() => adapter.guest?.continueAsGuest());
+    return _authenticateWith(() => adapter.guest?.continueAsGuest());
   }
 
-  Future<AuthUserEntity?> _authenticate(
+  Future<AuthUserEntity?> _authenticateWith(
     Future<Result<AuthUserEntity>>? Function() request,
   ) async {
     final submissionController = AuthSubmissionController(

@@ -1,11 +1,12 @@
 import 'package:app_l10n/app_l10n.dart';
+import 'package:app_template/src/domain/environment_settings.dart';
 import 'package:app_template/src/domain/repositories/device_runtime_repository.dart';
 import 'package:app_template/src/domain/repositories/shorten_url_repository.dart';
 import 'package:app_template/src/ui/app/app_dependencies.dart';
 import 'package:app_template/src/ui/app/app_routes.dart';
 import 'package:app_template/src/ui/app/controllers/app_controller.dart';
-import 'package:app_template/src/ui/app/material_theme.dart';
-import 'package:app_template/src/ui/auth/sandbox/app_sandbox_inbox.dart';
+import 'package:app_template/src/ui/app/extensions/theme_data_extensions.dart';
+import 'package:app_template/src/ui/auth/sandbox/app_sandbox_inbox_widget.dart';
 import 'package:app_template/src/ui/shell/shell_page.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_auth/feature_auth.dart';
@@ -22,16 +23,20 @@ class _MockShortenUrlRepository extends Mock implements ShortenUrlRepository {}
 
 void main() {
   late SandboxInboxController inbox;
-  late SandboxAuthBackend backend;
+  late SandboxAuthDatasource backend;
   late AuthAdapter adapter;
 
   setUp(() {
     inbox = SandboxInboxController(store: SandboxInboxStore());
-    backend = SandboxAuthBackend(
-      SandboxAccountsDatasource(InMemoryAuthSessionStorage()),
+    backend = SandboxAuthDatasource(
+      SandboxAccountsDatasource(InMemoryAuthSessionDatasource()),
       onMessageSent: inbox.receive,
+      store: SandboxAuthStore(),
     );
-    adapter = SandboxAuthAdapter.create(InMemoryAuthSessionStorage(), backend);
+    adapter = createSandboxAuthAdapter(
+      InMemoryAuthSessionDatasource(),
+      backend,
+    );
   });
 
   tearDown(AppDependencies.restart);
@@ -47,6 +52,7 @@ void main() {
     ).thenAnswer((_) async => const Result.success([]));
 
     final appRoutes = AppRoutes();
+    AppDependencies.registerSingleton(const EnvironmentSettings());
     AppDependencies.registerSingleton<AuthAdapter>(customAdapter ?? adapter);
     AppDependencies.registerSingleton<DeviceRuntimeRepository>(
       _MockDeviceRuntimeRepository(),
@@ -57,8 +63,8 @@ void main() {
     AppDependencies.registerSingleton(
       AppController(
         Settings(
-          InMemorySettingsStorage(),
-          plugins: const [AppearanceSettingsPlugin()],
+          InMemorySettingsDatasource(),
+          plugins: const [AppearanceSettings()],
         ),
         appRoutes: appRoutes,
       ),
@@ -68,14 +74,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp.router(
         locale: const Locale('en'),
-        localizationsDelegates: AppL10n.localizationsDelegates,
-        supportedLocales: AppL10n.supportedLocales,
-        theme: const MaterialTheme().getTheme(
-          ThemeData.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData.light().withAppTheme(
           usesCustomFont: false,
         ),
         routerConfig: appRoutes.routes,
-        builder: (context, child) => AppSandboxInbox(
+        builder: (context, child) => AppSandboxInboxWidget(
           controller: inbox,
           router: appRoutes.routes,
           child: child!,
@@ -270,15 +275,16 @@ void main() {
     'given a slow server when the page closes before the answer '
     'then nothing breaks',
     (tester) async {
-      final slowBackend = SandboxAuthBackend(
-        SandboxAccountsDatasource(InMemoryAuthSessionStorage()),
+      final slowBackend = SandboxAuthDatasource(
+        SandboxAccountsDatasource(InMemoryAuthSessionDatasource()),
         responseDelay: const Duration(seconds: 2),
+        store: SandboxAuthStore(),
       );
       await openApp(
         tester,
         '/one-time-code',
-        customAdapter: SandboxAuthAdapter.create(
-          InMemoryAuthSessionStorage(),
+        customAdapter: createSandboxAuthAdapter(
+          InMemoryAuthSessionDatasource(),
           slowBackend,
         ),
       );

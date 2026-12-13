@@ -33,11 +33,13 @@ class SettingsPage extends StatelessWidget {
               Expanded(
                 child: ListenableBuilder(
                   listenable: controller.store,
-                  builder: (context, child) => SettingsAdaptiveLayout(
-                    selectedId: controller.store.selectedSection,
-                    onSelect: controller.selectSection,
-                    sections: _sections(context),
-                  ),
+                  builder: (context, child) {
+                    return SettingsAdaptiveView(
+                      selectedId: controller.store.selectedSection,
+                      onSelect: controller.selectSection,
+                      sections: _settingsSections(context),
+                    );
+                  },
                 ),
               ),
             ],
@@ -47,7 +49,7 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  List<SettingsSectionEntity> _sections(BuildContext context) {
+  List<SettingsSectionEntity> _settingsSections(BuildContext context) {
     return [
       SettingsSectionEntity(
         id: 'appearance',

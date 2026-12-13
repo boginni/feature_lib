@@ -1,5 +1,6 @@
 import '../../domain/entities/auth_adapter.dart';
-import '../../domain/logic/auth_fields_validator.dart';
+import '../../domain/entities/auth_failure_reason_enum.dart';
+import '../../domain/logic/auth_fields_format.dart';
 import 'auth_submission_controller.dart';
 import 'password_reset_store.dart';
 
@@ -8,19 +9,21 @@ class PasswordResetController {
     this.adapter, {
     required this.store,
     required this.code,
-    this.validator = const AuthFieldsValidator(),
+    this.fieldsFormat = const AuthFieldsFormat(),
   });
 
   final AuthAdapter adapter;
   final PasswordResetStore store;
   final String? code;
-  final AuthFieldsValidator validator;
+  final AuthFieldsFormat fieldsFormat;
 
   void init() {
     final isCodeMissing = code?.isEmpty ?? true;
 
     if (isCodeMissing) {
-      store.state = const PasswordResetStoreState.invalidParams();
+      store.state = const PasswordResetStoreState.failure(
+        AuthFailureReasonEnum.expiredCode,
+      );
     }
   }
 
@@ -30,7 +33,8 @@ class PasswordResetController {
 
   Future<void> saveNewPassword() async {
     final password = store.passwordController.text;
-    store.fieldErrors = validator.validateNewPassword(
+
+    store.fieldErrors = fieldsFormat.validateNewPassword(
       password,
       store.confirmationController.text,
     );

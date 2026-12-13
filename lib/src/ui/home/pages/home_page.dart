@@ -47,6 +47,7 @@ class _HomePageState extends State<HomePage> {
 
   void onShortenUrl() {
     final isValid = store.formKey.currentState?.validate() ?? false;
+
     if (isValid) {
       controller.shortenUrl(store.urlController.text);
     }
@@ -146,6 +147,7 @@ class _HomePageState extends State<HomePage> {
                         validator: urlValidator,
                         failureErrorText: failureToString(failure),
                       ),
+                    HomeStoreInitialState() ||
                     HomeStoreSuccessState() => HomeHeaderComponent(
                       formKey: store.formKey,
                       urlController: store.urlController,
@@ -168,6 +170,7 @@ class _HomePageState extends State<HomePage> {
               ShortenHistoryStoreSuccessState(:final entities) =>
                 ShortenHistoryComponent(
                   entities: entities,
+                  faviconProxyUrl: controller.environment.faviconProxy,
                   onTap: onTapEntity,
                 ),
               ShortenHistoryStoreEmptyState() =>

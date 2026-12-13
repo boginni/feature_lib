@@ -7,19 +7,20 @@ A whole auth server inside the app, with no network: accounts, guests, providers
 ```dart
 final inbox = SandboxInboxController(store: SandboxInboxStore());
 
-final auth = SandboxAuthAdapter.create(
-  PreferencesAuthSessionStorage(preferences, storageKey: 'sandbox_auth_session'),
-  SandboxAuthBackend(
+final auth = createSandboxAuthAdapter(
+  PreferencesAuthSessionDatasource(preferences, storageKey: 'sandbox_auth_session'),
+  SandboxAuthDatasource(
     SandboxAccountsDatasource(
-      PreferencesAuthSessionStorage(preferences, storageKey: 'sandbox_auth_accounts'),
+      PreferencesAuthSessionDatasource(preferences, storageKey: 'sandbox_auth_accounts'),
     ),
+    store: SandboxAuthStore(),
     onMessageSent: inbox.receive,
     responseDelay: const Duration(milliseconds: 500),
   ),
 );
 ```
 
-Use `InMemoryAuthSessionStorage()` in both places to start clean every time. Give the sandbox its own storage keys, as above, so it never mixes with a real session.
+Use `InMemoryAuthSessionDatasource()` in both places to start clean every time. Give the sandbox its own storage keys, as above, so it never mixes with a real session.
 
 ## Inbox
 
@@ -40,9 +41,10 @@ Nothing is really sent: each email or code goes to `onMessageSent`. `SandboxInbo
 
 ```dart
 final messages = <SandboxMessageEntity>[];
-final backend = SandboxAuthBackend(
-  SandboxAccountsDatasource(InMemoryAuthSessionStorage()),
+final backend = SandboxAuthDatasource(
+  SandboxAccountsDatasource(InMemoryAuthSessionDatasource()),
+  store: SandboxAuthStore(),
   onMessageSent: messages.add,
 );
-final auth = SandboxAuthAdapter.create(InMemoryAuthSessionStorage(), backend);
+final auth = createSandboxAuthAdapter(InMemoryAuthSessionDatasource(), backend);
 ```

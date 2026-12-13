@@ -41,24 +41,26 @@ class SandboxInboxOverlayView extends StatelessWidget {
               type: MaterialType.transparency,
               child: ListenableBuilder(
                 listenable: store,
-                builder: (context, child) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    if (store.isExpanded)
-                      SandboxInboxMessagesComponent(
-                        messages: store.messages,
-                        texts: texts,
-                        onOpenLink: _openLink,
+                builder: (context, child) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      if (store.isExpanded)
+                        SandboxInboxMessagesComponent(
+                          messages: store.messages,
+                          texts: texts,
+                          onOpenLink: _openLink,
+                        ),
+                      SandboxInboxButtonComponent(
+                        label: texts.sandboxInbox,
+                        messageCount: store.messages.length,
+                        onPressed: controller.toggle,
                       ),
-                    SandboxInboxButtonComponent(
-                      label: texts.sandboxInbox,
-                      messageCount: store.messages.length,
-                      onPressed: controller.toggle,
-                    ),
-                  ],
-                ),
+                    ],
+                  );
+                },
               ),
             ),
           ),

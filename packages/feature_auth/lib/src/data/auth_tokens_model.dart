@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import '../domain/entities/auth_tokens_entity.dart';
 import '../domain/entities/auth_user_entity.dart';
@@ -9,20 +10,15 @@ class AuthTokensModel {
   final AuthTokensEntity entity;
 
   static AuthTokensModel? tryParse(String source) {
-    final Object? json;
-
-    try {
-      json = jsonDecode(source);
-    } on FormatException {
-      return null;
-    }
+    final jsonResult = _decodeJson(source);
+    final json = jsonResult.isFailure ? null : jsonResult.success;
 
     if (json is! Map<String, dynamic>) {
       return null;
     }
 
-    final id = _text(json['id']);
-    final refreshToken = _text(json['refreshToken']);
+    final id = _toText(json['id']);
+    final refreshToken = _toText(json['refreshToken']);
     final isUsable = id.isNotEmpty && refreshToken.isNotEmpty;
 
     if (!isUsable) {
@@ -33,22 +29,30 @@ class AuthTokensModel {
       AuthTokensEntity(
         user: AuthUserEntity(
           id: id,
-          email: _text(json['email']),
-          phoneNumber: _text(json['phoneNumber']),
-          displayName: _text(json['displayName']),
-          photoUrl: _text(json['photoUrl']),
+          email: _toText(json['email']),
+          phoneNumber: _toText(json['phoneNumber']),
+          displayName: _toText(json['displayName']),
+          photoUrl: _toText(json['photoUrl']),
           isEmailVerified: json['isEmailVerified'] == true,
           isGuest: json['isGuest'] == true,
         ),
-        accessToken: _text(json['accessToken']),
+        accessToken: _toText(json['accessToken']),
         refreshToken: refreshToken,
         expiresAt:
-            DateTime.tryParse(_text(json['expiresAt'])) ?? DateTime.utc(1970),
+            DateTime.tryParse(_toText(json['expiresAt'])) ?? DateTime.utc(1970),
       ),
     );
   }
 
-  static String _text(Object? value) => value is String ? value : '';
+  static String _toText(Object? value) => value is String ? value : '';
+
+  static Result<Object?> _decodeJson(String source) {
+    try {
+      return Result.success(jsonDecode(source));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
+  }
 
   String toJson() {
     final user = entity.user;

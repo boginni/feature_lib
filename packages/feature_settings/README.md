@@ -34,7 +34,7 @@ class PianoSettings extends SettingsPlugin {
 ```dart
 final settings = Settings(
   storage,
-  plugins: const [AppearanceSettingsPlugin(), PianoSettings()],
+  plugins: const [AppearanceSettings(), PianoSettings()],
 );
 
 await settings.load();                                       // before the first frame
@@ -57,16 +57,16 @@ await settings.flush();                                      // before the app c
 
 ## Where they are saved
 
-`JsonTextSettingsStorage` keeps them as one JSON text wherever the app says:
+`JsonTextSettingsDatasource` keeps them as one JSON text wherever the app says:
 
 ```dart
-JsonTextSettingsStorage(
+JsonTextSettingsDatasource(
   readText: () => preferences.getString('settings'),
   writeText: (text) => preferences.setString('settings', text),
 )
 ```
 
-Or implement `SettingsStorage` over a file, a database or a server. It is plain text: no
+Or implement `SettingsDatasource` over a file, a database or a server. It is plain text: no
 passwords or keys.
 
 ## Changing one little thing
@@ -89,7 +89,7 @@ class DarkByDefaultSettings extends SettingsPlugin {
   ];
 }
 
-plugins: const [AppearanceSettingsPlugin(), DarkByDefaultSettings()]
+plugins: const [AppearanceSettings(), DarkByDefaultSettings()]
 ```
 
 Write the enum's type out, as above: inside the list Dart would guess `Enum`.

@@ -16,7 +16,7 @@ class SwitchSettingTile extends StatelessWidget {
   final String title;
   final bool value;
 
-  // Null disables it.
+  /// Null disables it.
   final ValueChanged<bool>? onChanged;
   final String? subtitle;
   final String? error;

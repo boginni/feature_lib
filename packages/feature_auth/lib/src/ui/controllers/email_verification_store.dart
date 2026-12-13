@@ -41,14 +41,15 @@ sealed class EmailVerificationStoreState {
   const factory EmailVerificationStoreState.loading() =
       EmailVerificationStoreLoadingState;
 
-  const factory EmailVerificationStoreState.waiting(String email) =
-      EmailVerificationStoreWaitingState;
+  /// Nobody is signed in when the link was opened on another device: [user] is
+  /// null, and the email is verified anyway.
+  const factory EmailVerificationStoreState.success(
+    AuthUserEntity? user, {
+    required bool isVerified,
+  }) = EmailVerificationStoreSuccessState;
 
-  const factory EmailVerificationStoreState.success(AuthUserEntity? user) =
-      EmailVerificationStoreSuccessState;
-
-  const factory EmailVerificationStoreState.signedOut() =
-      EmailVerificationStoreSignedOutState;
+  const factory EmailVerificationStoreState.empty() =
+      EmailVerificationStoreEmptyState;
 
   const factory EmailVerificationStoreState.failure(
     AuthFailureReasonEnum reason,
@@ -63,20 +64,19 @@ class EmailVerificationStoreLoadingState extends EmailVerificationStoreState {
   const EmailVerificationStoreLoadingState();
 }
 
-class EmailVerificationStoreWaitingState extends EmailVerificationStoreState {
-  const EmailVerificationStoreWaitingState(this.email);
-
-  final String email;
-}
-
 class EmailVerificationStoreSuccessState extends EmailVerificationStoreState {
-  const EmailVerificationStoreSuccessState(this.user);
+  const EmailVerificationStoreSuccessState(
+    this.user, {
+    required this.isVerified,
+  });
 
   final AuthUserEntity? user;
+
+  final bool isVerified;
 }
 
-class EmailVerificationStoreSignedOutState extends EmailVerificationStoreState {
-  const EmailVerificationStoreSignedOutState();
+class EmailVerificationStoreEmptyState extends EmailVerificationStoreState {
+  const EmailVerificationStoreEmptyState();
 }
 
 class EmailVerificationStoreFailureState extends EmailVerificationStoreState {

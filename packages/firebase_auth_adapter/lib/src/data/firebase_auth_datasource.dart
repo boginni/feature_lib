@@ -27,7 +27,7 @@ class FirebaseAuthDatasource {
 
     return _tokensFrom(
       response,
-      AuthUserEntity(id: _id(response), email: email),
+      AuthUserEntity(id: _readId(response), email: email),
     );
   }
 
@@ -38,7 +38,7 @@ class FirebaseAuthDatasource {
 
     return _tokensFrom(
       response,
-      AuthUserEntity(id: _id(response), isGuest: true),
+      AuthUserEntity(id: _readId(response), isGuest: true),
     );
   }
 
@@ -56,7 +56,7 @@ class FirebaseAuthDatasource {
 
     return _tokensFrom(
       response,
-      AuthUserEntity(id: _id(response), email: email),
+      AuthUserEntity(id: _readId(response), email: email),
     );
   }
 
@@ -122,7 +122,7 @@ class FirebaseAuthDatasource {
       );
     }
 
-    final errorMessage = _text(response['errorMessage']);
+    final errorMessage = _toText(response['errorMessage']);
 
     if (errorMessage.isNotEmpty) {
       throw _failureFrom(errorMessage);
@@ -140,7 +140,7 @@ class FirebaseAuthDatasource {
       'recaptchaToken': recaptchaToken,
     });
 
-    return _text(response['sessionInfo']);
+    return _toText(response['sessionInfo']);
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
@@ -172,6 +172,7 @@ class FirebaseAuthDatasource {
     final response = await _postToIdentity('accounts:lookup', {
       'idToken': accessToken,
     });
+
     final users = response['users'];
     final user = users is List && users.isNotEmpty ? users.first : null;
 
@@ -179,8 +180,8 @@ class FirebaseAuthDatasource {
       throw _failureFrom('USER_NOT_FOUND');
     }
 
-    final email = _text(user['email']);
-    final phoneNumber = _text(user['phoneNumber']);
+    final email = _toText(user['email']);
+    final phoneNumber = _toText(user['phoneNumber']);
     final linkedProviders = user['providerUserInfo'];
     final hasLinkedProvider =
         linkedProviders is List && linkedProviders.isNotEmpty;
@@ -192,18 +193,18 @@ class FirebaseAuthDatasource {
         isCustomTokenUser;
 
     return AuthUserEntity(
-      id: _id(user),
+      id: _readId(user),
       email: email,
       phoneNumber: phoneNumber,
-      displayName: _text(user['displayName']),
-      photoUrl: _text(user['photoUrl']),
+      displayName: _toText(user['displayName']),
+      photoUrl: _toText(user['photoUrl']),
       isEmailVerified: user['emailVerified'] == true,
       isGuest: !isIdentified,
     );
   }
 
   Future<AuthTokensEntity> refresh(AuthTokensEntity tokens) async {
-    final response = await _post(
+    final response = await _postTo(
       settings.tokenUrl,
       {'grant_type': 'refresh_token', 'refresh_token': tokens.refreshToken},
       contentType: Headers.formUrlEncodedContentType,
@@ -211,16 +212,16 @@ class FirebaseAuthDatasource {
 
     return AuthTokensEntity(
       user: tokens.user,
-      accessToken: _text(response['id_token']),
-      refreshToken: _text(response['refresh_token']),
-      expiresAt: _expiration(response['expires_in']),
+      accessToken: _toText(response['id_token']),
+      refreshToken: _toText(response['refresh_token']),
+      expiresAt: _toExpiration(response['expires_in']),
     );
   }
 
   Future<AuthTokensEntity> _tokensWithFetchedUser(
     Map<String, dynamic> response,
   ) async {
-    final user = await fetchUser(_text(response['idToken']));
+    final user = await fetchUser(_toText(response['idToken']));
 
     return _tokensFrom(response, user);
   }
@@ -231,34 +232,34 @@ class FirebaseAuthDatasource {
   ) {
     return AuthTokensEntity(
       user: user,
-      accessToken: _text(response['idToken']),
-      refreshToken: _text(response['refreshToken']),
-      expiresAt: _expiration(response['expiresIn']),
+      accessToken: _toText(response['idToken']),
+      refreshToken: _toText(response['refreshToken']),
+      expiresAt: _toExpiration(response['expiresIn']),
     );
   }
 
-  DateTime _expiration(Object? seconds) {
+  DateTime _toExpiration(Object? seconds) {
     final lifetime = Duration(seconds: int.tryParse('$seconds') ?? 3600);
 
     return clock().add(lifetime);
   }
 
-  String _id(Map<String, dynamic> json) => _text(json['localId']);
+  String _readId(Map<String, dynamic> json) => _toText(json['localId']);
 
-  String _text(Object? value) => value is String ? value : '';
+  String _toText(Object? value) => value is String ? value : '';
 
   Future<Map<String, dynamic>> _postToIdentity(
     String method,
     Map<String, Object?> body,
   ) {
-    return _post(
+    return _postTo(
       '${settings.identityUrl}/$method',
       body,
       contentType: Headers.jsonContentType,
     );
   }
 
-  Future<Map<String, dynamic>> _post(
+  Future<Map<String, dynamic>> _postTo(
     String url,
     Map<String, Object?> body, {
     required String contentType,
@@ -304,12 +305,12 @@ class FirebaseAuthDatasource {
     }
 
     final error = data is Map ? data['error'] : null;
-    final message = error is Map ? _text(error['message']) : '';
+    final message = error is Map ? _toText(error['message']) : '';
 
     throw _failureFrom(message.isEmpty ? 'HTTP $status' : message);
   }
 
-  // Messages come as 'WEAK_PASSWORD : Password should be at least...'.
+  /// Messages come as 'WEAK_PASSWORD : Password should be at least...'.
   AuthFailure _failureFrom(String message) {
     final code = message.split(RegExp(r'[\s:]')).first;
 

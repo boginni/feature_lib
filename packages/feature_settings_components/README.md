@@ -38,10 +38,10 @@ A null `onChanged` disables a row. Most take an `error` to show under them.
 
 | Layout | Shows |
 | --- | --- |
-| `SettingsListLayout` | Every section, one under the other |
-| `SettingsSplitLayout` | The sections' names at the side, one section open |
-| `SettingsAdaptiveLayout` | Split when wide, a list when not |
-| `SettingsDialogLayout` | A dialog's title, close button and fixed size, around any of them |
+| `SettingsListView` | Every section, one under the other |
+| `SettingsSplitView` | The sections' names at the side, one section open |
+| `SettingsAdaptiveView` | Split when wide, a list when not |
+| `SettingsDialog` | A dialog's title, close button and fixed size, around any of them |
 
 The layouts take `SettingsSectionEntity`s, whose `children` are any widgets. The selected
 section is the app's to keep. Nothing here is translated, and the colors follow `ThemeData`.

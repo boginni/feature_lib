@@ -13,7 +13,7 @@ Replace or delete it once your own features are in place.
 lib/
   main.dart
   src/
-    domain/      # entities, params, repository contracts, Environment
+    domain/      # entities, params, repository contracts, EnvironmentSettings
     external/    # datasources, models, repository implementations, interceptors
     ui/          # app shell, routes, pages, controllers/stores, components
 packages/
@@ -23,6 +23,8 @@ packages/
   feature_auth/              # login pages, logic and contracts, for any backend
   feature_settings/          # saved settings, without UI
   feature_settings_components/ # rows and layouts for a settings page
+  feature_git/               # git on many repositories: status, commit, push
+  feature_git_components/    # widgets, dialogs and a ready page for it
   firebase_auth_adapter/     # Firebase behind the feature_auth contracts
   custom_auth_adapter/       # your own server behind them
   sandbox_auth_adapter/      # an offline server inside the app, for testing
@@ -41,7 +43,7 @@ flutter run
 ```
 
 Runtime configuration is read with `String.fromEnvironment` in
-`lib/src/domain/environment.dart` (for example `--dart-define=BASE_URL=...`).
+`lib/src/domain/environment_settings.dart` (for example `--dart-define=BASE_URL=...`).
 `example.env` lists the expected keys.
 
 ### Trying the login pages

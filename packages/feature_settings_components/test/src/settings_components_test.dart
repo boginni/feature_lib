@@ -125,12 +125,12 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
   });
 
-  group('SettingsAdaptiveLayout', () {
+  group('SettingsAdaptiveView', () {
     Widget layout() {
       String? selected;
 
       return StatefulBuilder(
-        builder: (context, setState) => SettingsAdaptiveLayout(
+        builder: (context, setState) => SettingsAdaptiveView(
           selectedId: selected,
           onSelect: (id) => setState(() => selected = id),
           sections: const [
@@ -177,7 +177,7 @@ void main() {
         'then the sections are in one list', (tester) async {
       await pump(tester, layout(), size: const Size(400, 800));
 
-      expect(find.byType(SettingsSplitLayout), findsNothing);
+      expect(find.byType(SettingsSplitView), findsNothing);
       expect(find.text('in a'), findsOneWidget);
     });
   });
@@ -186,7 +186,7 @@ void main() {
     var isClosed = false;
     await pump(
       tester,
-      SettingsDialogLayout(
+      SettingsDialog(
         title: 'Settings',
         closeLabel: 'Close',
         onClose: () => isClosed = true,

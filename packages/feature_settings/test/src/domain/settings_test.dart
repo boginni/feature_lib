@@ -1,7 +1,7 @@
 import 'package:feature_settings/feature_settings.dart';
 import 'package:test/test.dart';
 
-import '../../fakes/fake_settings_storage.dart';
+import '../../fakes/fake_settings_datasource.dart';
 
 class _AudioSettings extends SettingsPlugin {
   const _AudioSettings();
@@ -29,7 +29,7 @@ class _LouderDarkSettings extends SettingsPlugin {
 }
 
 void main() {
-  late FakeSettingsStorage storage;
+  late FakeSettingsDatasource storage;
   late Settings settings;
 
   Settings settingsWith(List<SettingsPlugin> plugins) => Settings(
@@ -39,9 +39,9 @@ void main() {
   );
 
   setUp(() {
-    storage = FakeSettingsStorage();
+    storage = FakeSettingsDatasource();
     settings = settingsWith(const [
-      AppearanceSettingsPlugin(),
+      AppearanceSettings(),
       _AudioSettings(),
     ]);
   });
@@ -143,7 +143,7 @@ void main() {
   test('given a later plugin replacing settings when read by the usual name '
       'then its default and storage key are used', () async {
     settings = settingsWith(const [
-      AppearanceSettingsPlugin(),
+      AppearanceSettings(),
       _AudioSettings(),
       _LouderDarkSettings(),
     ]);

@@ -48,7 +48,7 @@ class _SignUpViewState extends State<SignUpView> {
 
     navigator.openDestination(
       context,
-      controller.destinationResolver.destinationFor(user),
+      controller.destinationSettings.destinationFor(user),
       user,
     );
   }

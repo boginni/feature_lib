@@ -11,7 +11,7 @@ import '../auth/routes/sign_in_route.dart';
 import '../auth/routes/sign_up_route.dart';
 import '../history/history_route.dart';
 import '../settings/settings_route.dart';
-import '../shell/shell_routes.dart';
+import '../shell/shell_route.dart';
 import '../splash/splash_route.dart';
 
 class AppRoutes {

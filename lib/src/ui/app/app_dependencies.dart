@@ -6,13 +6,13 @@ import 'package:get_it/get_it.dart';
 import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../domain/environment.dart';
+import '../../domain/environment_settings.dart';
 import '../../domain/repositories/device_runtime_repository.dart';
 import '../../domain/repositories/shorten_url_repository.dart';
 import '../../external/datasources/device_runtime_datasource.dart';
 import '../../external/datasources/shorten_url_datasource.dart';
 import '../../external/interceptors/dio_failure_handling_interceptor.dart';
-import '../../external/provider/shorten_url_history_provider.dart';
+import '../../external/stores/shorten_url_history_store.dart';
 import '../../external/repositories/device_runtime_repository_impl.dart';
 import '../../external/repositories/shorten_url_repository_impl.dart';
 
@@ -20,17 +20,21 @@ class AppDependencies {
   static final GetIt _app = GetIt.asNewInstance();
 
   static void init() {
-    _init(_app);
+    _registerAll(_app);
   }
 
-  static void _init(GetIt i) {
+  static void _registerAll(GetIt i) {
+    const environment = EnvironmentSettings();
+
+    i.registerSingleton(environment);
+
     final dio = Dio();
 
-    dio.interceptors.add(DioFailureHandlingInterceptor());
+    dio.interceptors.add(DioFailureHandlingInterceptor(environment));
 
     i.registerSingleton(dio);
 
-    i.registerFactory(ShortenUrlHistoryProvider.new);
+    i.registerLazySingleton(ShortenUrlHistoryStore.new);
 
     i.registerFactory(
       () => ShortenUrlDatasource(
@@ -53,61 +57,59 @@ class AppDependencies {
       () => ShortenUrlRepositoryImpl(i.get()),
     );
 
-    // --
-
-    i.registerFactory<SettingsStorage>(() {
+    i.registerFactory<SettingsDatasource>(() {
       final preferences = SharedPreferencesAsync();
 
-      return JsonTextSettingsStorage(
+      return JsonTextSettingsDatasource(
         readText: () => preferences.getString('settings'),
         writeText: (text) => preferences.setString('settings', text),
       );
     });
 
-    // A singleton: it holds the values, and the ones waiting to be saved.
     i.registerLazySingleton(
-      () => Settings(i.get(), plugins: const [AppearanceSettingsPlugin()]),
+      () => Settings(i.get(), plugins: const [AppearanceSettings()]),
     );
-
-    // --
 
     i.registerLazySingleton(
       () => SandboxInboxController(store: SandboxInboxStore()),
     );
 
     i.registerLazySingleton<AuthAdapter>(
-      Environment.usesSandboxAuth ? () => _sandboxAuth(i) : _firebaseAuth,
+      environment.usesSandboxAuth
+          ? () => _createSandboxAuth(i)
+          : () => _createFirebaseAuth(environment),
     );
   }
 
-  static AuthAdapter _sandboxAuth(GetIt i) {
+  static AuthAdapter _createSandboxAuth(GetIt i) {
     final preferences = SharedPreferencesAsync();
 
-    return SandboxAuthAdapter.create(
-      PreferencesAuthSessionStorage(
+    return createSandboxAuthAdapter(
+      PreferencesAuthSessionDatasource(
         preferences,
         storageKey: 'sandbox_auth_session',
       ),
-      SandboxAuthBackend(
+      SandboxAuthDatasource(
         SandboxAccountsDatasource(
-          PreferencesAuthSessionStorage(
+          PreferencesAuthSessionDatasource(
             preferences,
             storageKey: 'sandbox_auth_accounts',
           ),
         ),
         onMessageSent: i.get<SandboxInboxController>().receive,
         responseDelay: const Duration(milliseconds: 500),
+        store: SandboxAuthStore(),
       ),
     );
   }
 
-  static AuthAdapter _firebaseAuth() {
-    return FirebaseAuthAdapter.create(
+  static AuthAdapter _createFirebaseAuth(EnvironmentSettings environment) {
+    return createFirebaseAuthAdapter(
       Dio(),
-      PreferencesAuthSessionStorage(SharedPreferencesAsync()),
-      settings: const FirebaseAuthSettingsEntity(
-        apiKey: Environment.firebaseApiKey,
-        emulatorHost: Environment.authEmulatorHost,
+      PreferencesAuthSessionDatasource(SharedPreferencesAsync()),
+      settings: FirebaseAuthSettingsEntity(
+        apiKey: environment.firebaseApiKey,
+        emulatorHost: environment.authEmulatorHost,
       ),
     );
   }

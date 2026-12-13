@@ -1,5 +1,5 @@
 import '../../domain/entities/auth_adapter.dart';
-import '../../domain/logic/auth_fields_validator.dart';
+import '../../domain/logic/auth_fields_format.dart';
 import 'auth_submission_controller.dart';
 import 'password_recovery_store.dart';
 
@@ -7,16 +7,17 @@ class PasswordRecoveryController {
   const PasswordRecoveryController(
     this.adapter, {
     required this.store,
-    this.validator = const AuthFieldsValidator(),
+    this.fieldsFormat = const AuthFieldsFormat(),
   });
 
   final AuthAdapter adapter;
   final PasswordRecoveryStore store;
-  final AuthFieldsValidator validator;
+  final AuthFieldsFormat fieldsFormat;
 
   Future<void> sendResetLink() async {
     final email = store.emailController.text.trim();
-    store.fieldErrors = validator.validateEmail(email);
+
+    store.fieldErrors = fieldsFormat.validateEmail(email);
 
     if (store.fieldErrors.isNotEmpty) {
       return;

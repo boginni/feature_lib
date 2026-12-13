@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:error_handler_with_result/error_handler_with_result.dart';
 
 import 'package:feature_auth/feature_auth.dart';
 
@@ -10,13 +11,8 @@ class SandboxAccountsModel {
   final List<SandboxAccountEntity> accounts;
 
   static SandboxAccountsModel? tryParse(String source) {
-    final Object? json;
-
-    try {
-      json = jsonDecode(source);
-    } on FormatException {
-      return null;
-    }
+    final jsonResult = _decodeJson(source);
+    final json = jsonResult.isFailure ? null : jsonResult.success;
 
     if (json is! List) {
       return null;
@@ -37,6 +33,14 @@ class SandboxAccountsModel {
           password: '${account['password'] ?? ''}',
         ),
     ]);
+  }
+
+  static Result<Object?> _decodeJson(String source) {
+    try {
+      return Result.success(jsonDecode(source));
+    } catch (e, s) {
+      return Result.failureFromCatch(e, s);
+    }
   }
 
   String toJson() {

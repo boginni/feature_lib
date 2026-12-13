@@ -67,7 +67,10 @@ class EmailVerificationController {
       _showUser(result!.success);
     }
 
-    return store.state is! EmailVerificationStoreWaitingState;
+    return switch (store.state) {
+      EmailVerificationStoreSuccessState(:final isVerified) => isVerified,
+      _ => true,
+    };
   }
 
   Future<bool> signOut() async {
@@ -79,39 +82,43 @@ class EmailVerificationController {
     return result?.isSuccess ?? false;
   }
 
-  // The link may be opened where no one is signed in, so a confirmed email
-  // counts as verified even without a user.
+  /// The link may be opened where no one is signed in, so a confirmed email
+  /// counts as verified even without a user.
   Future<void> _confirmEmail(String code) async {
-    final confirmation = await adapter.emailVerification?.confirmEmail(code);
+    final confirmationResult = await adapter.emailVerification?.confirmEmail(
+      code,
+    );
 
-    if (confirmation == null) {
+    if (confirmationResult == null) {
       _showFailure(
         AuthFailure(AuthFailureReasonEnum.methodNotEnabled, StackTrace.current),
       );
       return;
     }
 
-    if (confirmation.isFailure) {
-      _showFailure(confirmation.failure);
+    if (confirmationResult.isFailure) {
+      _showFailure(confirmationResult.failure);
       return;
     }
 
-    final reloaded = await adapter.session.reloadUser();
+    final reloadResult = await adapter.session.reloadUser();
 
     store.state = EmailVerificationStoreState.success(
-      reloaded.isSuccess ? reloaded.success : null,
+      reloadResult.isSuccess ? reloadResult.success : null,
+      isVerified: true,
     );
   }
 
   void _showUser(AuthUserEntity? user) {
     if (user == null) {
-      store.state = const EmailVerificationStoreState.signedOut();
+      store.state = const EmailVerificationStoreState.empty();
       return;
     }
 
-    store.state = user.hasUnverifiedEmail
-        ? EmailVerificationStoreState.waiting(user.email)
-        : EmailVerificationStoreState.success(user);
+    store.state = EmailVerificationStoreState.success(
+      user,
+      isVerified: !user.hasUnverifiedEmail,
+    );
   }
 
   void _showFailure(Failure failure) {

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-// A request can finish after its page was closed. Its answer then has no one
-// to notify, and a disposed ChangeNotifier would throw.
+/// A request can finish after its page was closed. Its answer then has no one
+/// to notify, and a disposed ChangeNotifier would throw.
 mixin DisposalSafeNotifier on ChangeNotifier {
   bool _isDisposed = false;
 

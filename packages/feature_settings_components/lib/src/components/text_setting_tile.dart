@@ -19,7 +19,7 @@ class TextSettingTile extends StatelessWidget {
   final String title;
   final TextEditingController textController;
 
-  // Null disables it.
+  /// Null disables it.
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final String? subtitle;

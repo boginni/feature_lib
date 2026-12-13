@@ -49,17 +49,17 @@ sealed class OneTimeCodeStoreState {
 
   const factory OneTimeCodeStoreState.initial() = OneTimeCodeStoreInitialState;
 
-  const factory OneTimeCodeStoreState.codeRequested(
+  const factory OneTimeCodeStoreState.success(
     OneTimeCodeChallengeEntity challenge,
-  ) = OneTimeCodeStoreCodeRequestedState;
+  ) = OneTimeCodeStoreSuccessState;
 }
 
 class OneTimeCodeStoreInitialState extends OneTimeCodeStoreState {
   const OneTimeCodeStoreInitialState();
 }
 
-class OneTimeCodeStoreCodeRequestedState extends OneTimeCodeStoreState {
-  const OneTimeCodeStoreCodeRequestedState(this.challenge);
+class OneTimeCodeStoreSuccessState extends OneTimeCodeStoreState {
+  const OneTimeCodeStoreSuccessState(this.challenge);
 
   final OneTimeCodeChallengeEntity challenge;
 }

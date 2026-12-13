@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../entities/setting_option_entity.dart';
 
-// A choice of one with every option in view, and room beside each for
-// something of its own, such as a button to hear it before picking it.
+/// A choice of one with every option in view, and room beside each for
+/// something of its own, such as a button to hear it before picking it.
 class OptionListSettingTile<T> extends StatelessWidget {
   const OptionListSettingTile({
     super.key,
@@ -16,7 +16,7 @@ class OptionListSettingTile<T> extends StatelessWidget {
   final T value;
   final List<SettingOptionEntity<T>> options;
 
-  // Null disables it.
+  /// Null disables it.
   final ValueChanged<T>? onChanged;
   final Widget Function(SettingOptionEntity<T> option)? trailingOf;
 

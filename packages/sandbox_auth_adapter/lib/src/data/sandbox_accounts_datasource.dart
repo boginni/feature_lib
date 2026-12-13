@@ -5,11 +5,11 @@ import 'sandbox_accounts_model.dart';
 
 class SandboxAccountsDatasource {
   const SandboxAccountsDatasource(
-    this.storage, {
+    this.sessionDatasource, {
     this.initialAccounts = const [],
   });
 
-  final AuthSessionStorage storage;
+  final AuthSessionDatasource sessionDatasource;
   final List<SandboxAccountEntity> initialAccounts;
 
   Future<SandboxAccountEntity?> withId(String id) =>
@@ -26,10 +26,10 @@ class SandboxAccountsDatasource {
 
   Future<void> save(SandboxAccountEntity account) async {
     final otherAccounts = (await _readAll()).where(
-      (other) => other.user.id != account.user.id,
+      (savedAccount) => savedAccount.user.id != account.user.id,
     );
 
-    await storage.write(
+    await sessionDatasource.write(
       SandboxAccountsModel([...otherAccounts, account]).toJson(),
     );
   }
@@ -47,7 +47,7 @@ class SandboxAccountsDatasource {
   }
 
   Future<List<SandboxAccountEntity>> _readAll() async {
-    final source = await storage.read();
+    final source = await sessionDatasource.read();
 
     if (source == null) {
       return initialAccounts;

@@ -38,9 +38,9 @@ class OneTimeCodeRoute extends AppRoute {
       controller: OneTimeCodeController(
         AppDependencies.get(),
         store: store,
-        destinationResolver: AppAuthSettings.destinationResolver,
+        destinationSettings: const AppAuthSettings().destinationSettings,
       ),
-      settings: AppAuthSettings.view,
+      settings: const AppAuthSettings().view,
     );
   }
 }

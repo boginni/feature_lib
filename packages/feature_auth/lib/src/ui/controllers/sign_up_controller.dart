@@ -5,8 +5,8 @@ import 'package:error_handler_with_result/error_handler_with_result.dart';
 import '../../domain/entities/auth_adapter.dart';
 import '../../domain/entities/auth_destination_enum.dart';
 import '../../domain/entities/auth_user_entity.dart';
-import '../../domain/logic/auth_destination_resolver.dart';
-import '../../domain/logic/auth_fields_validator.dart';
+import '../../domain/logic/auth_destination_settings.dart';
+import '../../domain/logic/auth_fields_format.dart';
 import 'auth_submission_controller.dart';
 import 'sign_up_store.dart';
 
@@ -15,15 +15,15 @@ class SignUpController {
     this.adapter, {
     required this.store,
     this.isUpgradingGuest = false,
-    this.validator = const AuthFieldsValidator(),
-    this.destinationResolver = const AuthDestinationResolver(),
+    this.fieldsFormat = const AuthFieldsFormat(),
+    this.destinationSettings = const AuthDestinationSettings(),
   });
 
   final AuthAdapter adapter;
   final SignUpStore store;
   final bool isUpgradingGuest;
-  final AuthFieldsValidator validator;
-  final AuthDestinationResolver destinationResolver;
+  final AuthFieldsFormat fieldsFormat;
+  final AuthDestinationSettings destinationSettings;
 
   void togglePasswordVisibility() {
     store.isPasswordVisible = !store.isPasswordVisible;
@@ -35,8 +35,8 @@ class SignUpController {
     final confirmation = store.confirmationController.text;
 
     store.fieldErrors = {
-      ...validator.validateEmail(email),
-      ...validator.validateNewPassword(password, confirmation),
+      ...fieldsFormat.validateEmail(email),
+      ...fieldsFormat.validateNewPassword(password, confirmation),
     };
 
     if (store.fieldErrors.isNotEmpty) {
@@ -63,9 +63,9 @@ class SignUpController {
         : adapter.emailPassword?.signUp(email, password);
   }
 
-  // The account already exists here, so a failed email must not look like a
-  // failed sign-up: the verification page offers to send it again. Unexpected
-  // failures still reach the global handler.
+  /// The account already exists here, so a failed email must not look like a
+  /// failed sign-up: the verification page offers to send it again. Unexpected
+  /// failures still reach the global handler.
   Future<Result<AuthUserEntity>> _sendVerificationEmail(
     Result<AuthUserEntity> account,
   ) async {
@@ -73,19 +73,21 @@ class SignUpController {
       return account;
     }
 
-    final destination = destinationResolver.destinationFor(account.success);
+    final destination = destinationSettings.destinationFor(account.success);
 
     if (destination != AuthDestinationEnum.emailVerification) {
       return account;
     }
 
-    final sending = await adapter.emailVerification?.sendVerificationEmail();
+    final sendResult = await adapter.emailVerification?.sendVerificationEmail();
     final hasUnexpectedFailure =
-        sending != null && sending.isFailure && sending.failure.isFatal;
+        sendResult != null &&
+        sendResult.isFailure &&
+        sendResult.failure.isFatal;
 
     if (hasUnexpectedFailure) {
       unawaited(
-        Future<void>.error(sending.failure, sending.failure.stackTrace),
+        Future<void>.error(sendResult.failure, sendResult.failure.stackTrace),
       );
     }
 
