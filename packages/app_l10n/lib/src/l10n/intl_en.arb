@@ -93,5 +93,13 @@
     "could_not_load_or_save_settings": "Could not load or save the settings",
     "system_theme": "System",
     "light_theme": "Light",
-    "dark_theme": "Dark"
+    "dark_theme": "Dark",
+    "account": "Account",
+    "guest": "Guest",
+    "you_are_not_signed_in": "You are not signed in",
+    "change_password": "Change password",
+    "we_will_send_a_link_to_x": "We will send a link to {x}",
+    "sign_out_and_lose_your_data": "Sign out and lose your data?",
+    "create_an_account_before_signing_out": "You are using the app without an account. Create one before signing out to keep your data.",
+    "cancel": "Cancel"
 }

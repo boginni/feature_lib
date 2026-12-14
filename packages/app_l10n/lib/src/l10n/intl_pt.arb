@@ -92,5 +92,13 @@
     "could_not_load_or_save_settings": "Não foi possível carregar ou salvar as configurações",
     "system_theme": "Sistema",
     "light_theme": "Claro",
-    "dark_theme": "Escuro"
+    "dark_theme": "Escuro",
+    "account": "Conta",
+    "guest": "Convidado",
+    "you_are_not_signed_in": "Você não entrou na sua conta",
+    "change_password": "Alterar senha",
+    "we_will_send_a_link_to_x": "Enviaremos um link para {x}",
+    "sign_out_and_lose_your_data": "Sair e perder seus dados?",
+    "create_an_account_before_signing_out": "Você está usando o app sem uma conta. Crie uma antes de sair para manter seus dados.",
+    "cancel": "Cancelar"
 }

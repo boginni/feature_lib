@@ -65,6 +65,7 @@ Each package is built to be **exported to another project as is**.
 | `feature_auth` | Sign-in, sign-up, recovery, email verification and one-time code pages, their logic, and the auth contracts (`AuthAdapter`) | `error_handler_with_result` |
 | `feature_settings` | Saved settings: typed values, defaults, changes as streams, delayed saving, and plugins declaring each app's own. Pure Dart, no UI and no state management | `error_handler_with_result` |
 | `feature_settings_components` | Rows, groups and layouts for a settings page, taking values and callbacks | — |
+| `feature_auth_settings` | The account section of a settings page: who is signed in, guest upgrade, email verification, password change and sign out. Joins the two features so that neither knows the other | `feature_auth`, `feature_settings_components`, `error_handler_with_result`; `sandbox_auth_adapter` in tests |
 | `feature_git` | Git on many repositories at once, through the `git` command: status, diffs, fetch, commit and push. Pure Dart, no UI, so command-line tools use it too | `error_handler_with_result` |
 | `feature_git_components` | The stores, controllers, widgets, dialogs and ready page (`GitRepositoriesView`) over it | `feature_git`, `error_handler_with_result` |
 | `firebase_auth_adapter` | `feature_auth` contracts over Firebase's REST API (no FlutterFire: it has no Linux support) | `feature_auth`, `error_handler_with_result` |
@@ -141,6 +142,7 @@ Every screen must open from a URL alone, like a web app.
 - Saved settings (theme, language and the app's own) go through `feature_settings` (`../feature_lib/packages/`, see its `README.md`): typed values, defaults, saving and changes as streams. Don't write a settings store, repository or storage by hand.
 - The app declares its own in one `SettingsPlugin` in `domain/settings/` (this app has none of its own yet). To add one, declare it there and list it in `settings`; read it with `settings.get(...)`, change it with `settings.set(...)`, and react to it with `settings.watch(...)`.
 - There is one `Settings`, a singleton in `AppDependencies`, loaded in `main.dart` before the first frame. `AppWidget` saves what waits before the app closes.
+- The account isn't a saved setting: its section is `AccountSettingsView`, from `feature_auth_settings`, with its store inside `SettingsStore`.
 - The page is the app's own (`ui/settings`), built from `feature_settings_components`: rows, groups and layouts that take values and callbacks and know nothing about `feature_settings`. Use its rows before writing one; when one is missing, suggest adding it there.
 
 ### Configuration

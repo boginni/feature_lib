@@ -23,6 +23,7 @@ packages/
   feature_auth/              # login pages, logic and contracts, for any backend
   feature_settings/          # saved settings, without UI
   feature_settings_components/ # rows and layouts for a settings page
+  feature_auth_settings/     # the account section of a settings page
   feature_git/               # git on many repositories: status, commit, push
   feature_git_components/    # widgets, dialogs and a ready page for it
   firebase_auth_adapter/     # Firebase behind the feature_auth contracts

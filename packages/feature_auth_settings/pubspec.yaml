@@ -1,0 +1,26 @@
+name: feature_auth_settings
+description: "The account section of a settings page: who is signed in, email verification, password change and sign out, over feature_auth."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+  feature_auth:
+    path: ../feature_auth
+  feature_settings_components:
+    path: ../feature_settings_components
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sandbox_auth_adapter:
+    path: ../sandbox_auth_adapter

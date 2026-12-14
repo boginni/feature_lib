@@ -60,12 +60,15 @@ void main() {
     AppDependencies.registerSingleton<ShortenUrlRepository>(
       shortenUrlRepository,
     );
+
+    final settings = Settings(
+      InMemorySettingsDatasource(),
+      plugins: const [AppearanceSettings()],
+    );
+    AppDependencies.registerSingleton(settings);
     AppDependencies.registerSingleton(
       AppController(
-        Settings(
-          InMemorySettingsDatasource(),
-          plugins: const [AppearanceSettings()],
-        ),
+        settings,
         appRoutes: appRoutes,
       ),
     );
@@ -300,6 +303,42 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(PasswordRecoveryView), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a guest in the settings when creating an account from there '
+    'then keeps the same user id and can sign out',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1200, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final guest = (await adapter.guest!.continueAsGuest()).success;
+      await openApp(tester, '/settings');
+      await tapText(tester, 'Account');
+      expect(find.text('Guest'), findsOneWidget);
+
+      await tapText(tester, 'Create account');
+      await tester.enterText(field('Email'), 'ana@example.com');
+      await tester.enterText(field('Password'), 'secret1');
+      await tester.enterText(field('Confirm password'), 'secret1');
+      await tapText(tester, 'Create account');
+      expect((await adapter.session.currentUser()).success!.id, guest.id);
+
+      AppDependencies.get<AppController>().appRoutes.routes.go('/settings');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Account');
+      expect(find.text('ana@example.com'), findsOneWidget);
+
+      await tapText(tester, 'Appearance');
+      expect(find.text('ana@example.com'), findsNothing);
+      await tapText(tester, 'Account');
+      expect(find.text('ana@example.com'), findsOneWidget);
+
+      await tapText(tester, 'Sign out');
+      expect(find.text('You are not signed in'), findsOneWidget);
     },
   );
 }

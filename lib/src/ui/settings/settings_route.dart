@@ -1,7 +1,9 @@
 import 'package:custom_go_router/custom_go_router.dart';
+import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_dependencies.dart';
+import '../auth/app_auth_settings.dart';
 import 'controllers/settings_controller.dart';
 import 'controllers/settings_store.dart';
 import 'pages/settings_page.dart';
@@ -37,7 +39,12 @@ class SettingsRoute extends AppRoute {
       controller: SettingsController(
         AppDependencies.get(),
         store: store,
+        accountController: AccountSettingsController(
+          AppDependencies.get(),
+          store: store.account,
+        ),
       ),
+      authSettings: const AppAuthSettings().view,
     );
   }
 }

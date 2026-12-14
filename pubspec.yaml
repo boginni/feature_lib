@@ -34,6 +34,9 @@ dependencies:
   feature_auth:
     path: packages/feature_auth
 
+  feature_auth_settings:
+    path: packages/feature_auth_settings
+
   feature_settings:
     path: packages/feature_settings
 

@@ -1,0 +1,215 @@
+import 'package:feature_auth/feature_auth.dart';
+import 'package:feature_auth_settings/feature_auth_settings.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
+
+import '../../../fakes/failing_once_auth_session_datasource.dart';
+import '../../../fakes/fake_auth_navigator.dart';
+import '../../../fakes/fake_auth_texts.dart';
+
+void main() {
+  late List<SandboxMessageEntity> messages;
+  late SandboxAuthDatasource backend;
+  late AuthAdapter adapter;
+  late FakeAuthNavigator navigator;
+  late int guestUpgrades;
+
+  setUp(() {
+    messages = [];
+    backend = SandboxAuthDatasource(
+      SandboxAccountsDatasource(InMemoryAuthSessionDatasource()),
+      onMessageSent: messages.add,
+      store: SandboxAuthStore(),
+    );
+    adapter = createSandboxAuthAdapter(
+      InMemoryAuthSessionDatasource(),
+      backend,
+    );
+    navigator = FakeAuthNavigator();
+    guestUpgrades = 0;
+  });
+
+  Future<void> openView(
+    WidgetTester tester, {
+    AuthAdapter? customAdapter,
+  }) async {
+    final store = AccountSettingsStore();
+    addTearDown(store.dispose);
+
+    final controller = AccountSettingsController(
+      customAdapter ?? adapter,
+      store: store,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AccountSettingsView(
+            controller: controller,
+            authSettings: AuthViewSettings(
+              textsOf: (context) => const FakeAuthTexts(),
+              navigator: navigator,
+            ),
+            texts: fakeAccountSettingsTexts,
+            onUpgradeGuest: () => guestUpgrades++,
+          ),
+        ),
+      ),
+    );
+    controller.init();
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'given no one signed in when opened then offers only to sign in',
+    (tester) async {
+      await openView(tester);
+
+      expect(find.text('youAreNotSignedIn'), findsOneWidget);
+      expect(find.text('signOut'), findsNothing);
+
+      await tapText(tester, 'signIn');
+      expect(navigator.openedPages, ['signIn']);
+    },
+  );
+
+  testWidgets(
+    'given an unverified user when opened then shows the email and verifies it',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      expect(find.text('ana@example.com'), findsOneWidget);
+      expect(find.text('createAccount'), findsNothing);
+
+      await tapText(tester, 'verifyYourEmail');
+      expect(navigator.openedPages, ['emailVerification']);
+    },
+  );
+
+  testWidgets(
+    'given a user when changing the password then emails the link',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      messages.clear();
+      await openView(tester);
+
+      await tapText(tester, 'changePassword');
+
+      expect(messages.single.destination, 'ana@example.com');
+      expect(messages.single.kind, SandboxMessageKindEnum.passwordReset);
+      expect(find.text('emailSent'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given no connection when changing the password then explains it',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+      backend.failNextRequest(AuthFailureReasonEnum.serverUnavailable);
+
+      await tapText(tester, 'changePassword');
+
+      expect(find.text('failure serverUnavailable'), findsOneWidget);
+      expect(find.text('emailSent'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given a user when signing out then goes back to the signed-out row',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      await tapText(tester, 'signOut');
+
+      expect(find.text('youAreNotSignedIn'), findsOneWidget);
+      expect((await adapter.session.currentUser()).success, isNull);
+    },
+  );
+
+  testWidgets(
+    'given a guest when signing out then asks first',
+    (tester) async {
+      await adapter.guest!.continueAsGuest();
+      await openView(tester);
+
+      await tapText(tester, 'signOut');
+      expect(find.text('signOutAndLoseYourData'), findsOneWidget);
+
+      await tapText(tester, 'cancel');
+      expect((await adapter.session.currentUser()).success, isNotNull);
+
+      await tapText(tester, 'signOut');
+      await tapText(tester, 'signOut');
+      expect((await adapter.session.currentUser()).success, isNull);
+    },
+  );
+
+  testWidgets(
+    'given a guest when opened then offers an account and no password',
+    (tester) async {
+      await adapter.guest!.continueAsGuest();
+      await openView(tester);
+
+      expect(find.text('guest'), findsOneWidget);
+      expect(find.text('changePassword'), findsNothing);
+      expect(find.text('verifyYourEmail'), findsNothing);
+
+      await tapText(tester, 'createAccount');
+      expect(guestUpgrades, 1);
+    },
+  );
+
+  testWidgets(
+    'given an adapter with only a session when opened '
+    'then hides what it does not have',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(
+        tester,
+        customAdapter: AuthAdapter(session: adapter.session),
+      );
+
+      expect(find.text('verifyYourEmail'), findsNothing);
+      expect(find.text('changePassword'), findsNothing);
+      expect(find.text('signOut'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given an open section when someone signs in then shows them',
+    (tester) async {
+      await openView(tester);
+
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await tester.pumpAndSettle();
+
+      expect(find.text('ana@example.com'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a session that fails to load when trying again then shows it',
+    (tester) async {
+      await openView(
+        tester,
+        customAdapter: createSandboxAuthAdapter(
+          FailingOnceAuthSessionDatasource(),
+          backend,
+        ),
+      );
+      expect(find.text('failure serverUnavailable'), findsOneWidget);
+
+      await tapText(tester, 'tryAgain');
+      expect(find.text('youAreNotSignedIn'), findsOneWidget);
+    },
+  );
+}

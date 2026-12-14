@@ -1,3 +1,4 @@
+import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:feature_settings/feature_settings.dart';
 
 import 'settings_store.dart';
@@ -5,8 +6,17 @@ import 'settings_store.dart';
 class SettingsController {
   final Settings settings;
   final SettingsStore store;
+  final AccountSettingsController accountController;
 
-  const SettingsController(this.settings, {required this.store});
+  const SettingsController(
+    this.settings, {
+    required this.store,
+    required this.accountController,
+  });
+
+  void init() {
+    accountController.init();
+  }
 
   void selectSection(String section) {
     store.selectedSection = section;

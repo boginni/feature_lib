@@ -22,6 +22,8 @@ export 'src/domain/entities/one_time_code_challenge_entity.dart';
 export 'src/domain/entities/one_time_code_channel_enum.dart';
 export 'src/domain/logic/auth_destination_settings.dart';
 export 'src/domain/logic/auth_fields_format.dart';
+export 'src/ui/components/auth_failure_banner_component.dart';
+export 'src/ui/controllers/auth_submission_controller.dart';
 export 'src/ui/controllers/auth_submission_store.dart';
 export 'src/ui/controllers/email_verification_controller.dart';
 export 'src/ui/controllers/email_verification_store.dart';
