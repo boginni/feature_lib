@@ -62,17 +62,18 @@ Each package is built to be **exported to another project as is**.
 | `app_l10n` | Strings (`.arb`) and `context.l10n` | — |
 | `app_assets` | Images, fonts and other assets | — |
 | `app_design_system` | Design-system widgets | `app_assets` |
-| `feature_auth` | Sign-in, sign-up, recovery, email verification and one-time code pages, their logic, and the auth contracts (`AuthAdapter`) | `error_handler_with_result` |
+| `feature_auth` | Sign-in, sign-up, recovery, email verification and one-time code pages, their logic, the auth contracts (`AuthAdapter`), and the terms and privacy pages they link to (placeholder, markdown, web page or browser) | `error_handler_with_result`, `feature_url_opener` |
 | `feature_settings` | Saved settings: typed values, defaults, changes as streams, delayed saving, and plugins declaring each app's own. Pure Dart, no UI and no state management | `error_handler_with_result` |
 | `feature_settings_components` | Rows, groups and layouts for a settings page, taking values and callbacks | — |
-| `feature_auth_settings` | The account section of a settings page: who is signed in, guest upgrade, email verification, password change and sign out. Joins the two features so that neither knows the other | `feature_auth`, `feature_settings_components`, `error_handler_with_result`; `feature_auth_sandbox` in tests |
+| `feature_auth_settings` | The account section of a settings page: who is signed in, guest upgrade, email verification, password change, sign out, account deletion, and the terms and privacy links. Joins the two features so that neither knows the other | `feature_auth`, `feature_settings_components`, `error_handler_with_result`; `feature_auth_sandbox` in tests |
 | `feature_git` | Git on many repositories at once, through the `git` command: status, diffs, fetch, commit and push. Pure Dart, no UI, so command-line tools use it too | `error_handler_with_result` |
 | `feature_git_components` | The stores, controllers, widgets, dialogs and ready page (`GitRepositoriesView`) over it | `feature_git`, `error_handler_with_result` |
+| `feature_auth_webview` | Web pages of the terms and privacy documents inside the app, on Android, iOS and macOS (`webview_flutter`) | — |
 | `feature_auth_firebase` | `feature_auth` contracts over the official `firebase_auth` where it runs, and over Firebase's REST API on Linux, where it doesn't | `feature_auth`, `error_handler_with_result` |
 | `feature_auth_custom` | `feature_auth` contracts over your own server | `feature_auth`, `error_handler_with_result` |
 | `feature_auth_sandbox` | An offline server inside the app, for trying and testing; never in production. It shows nothing on screen: emails and codes go to `onMessageSent` | `feature_auth_custom`, `feature_auth` |
 
-`error_handler_with_result` (`Result<T>`, the `Failure` hierarchy) and `custom_go_router` (typed routes over `go_router`) come from `../feature_support_lib/packages/`, by path, shared with the other projects; change them there.
+`error_handler_with_result` (`Result<T>`, the `Failure` hierarchy), `custom_go_router` (typed routes over `go_router`) and `feature_url_opener` (opening links in the browser) come from `../feature_support_lib/packages/`, by path, shared with the other projects; change them there.
 
 **Feature packages** (`feature_<name>`, with the next ones, such as payment, following `feature_auth`) are shared with other projects by path, so they also follow these rules:
 - `domain/` (entities, contracts), `data/` (storage, I/O) and `ui/` (stores, controllers, components, views). Contracts are split by capability, and each backend is its own `feature_<feature>_<backend>` package (`feature_auth_firebase`, `feature_auth_sandbox`) that the feature package never imports. Everything about one feature starts with its name, so its packages sit together in `packages/`.

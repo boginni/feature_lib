@@ -10,6 +10,9 @@ const fakeAccountSettingsTexts = AccountSettingsTextsEntity(
   signOutAndLoseYourData: 'signOutAndLoseYourData',
   createAnAccountBeforeSigningOut: 'createAnAccountBeforeSigningOut',
   cancel: 'cancel',
+  deleteAccount: 'deleteAccount',
+  deleteYourAccount: 'deleteYourAccount',
+  yourAccountWillBeDeletedForGood: 'yourAccountWillBeDeletedForGood',
 );
 
 String _weWillSendALinkTo(String email) => 'link to $email';

@@ -45,6 +45,7 @@ class PasswordResetController {
 
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(
       () => adapter.passwordRecovery?.confirmPasswordReset(

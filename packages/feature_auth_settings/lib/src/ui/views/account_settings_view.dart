@@ -1,10 +1,12 @@
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../components/account_legal_component.dart';
 import '../components/account_settings_empty_component.dart';
 import '../components/account_settings_failure_component.dart';
 import '../components/account_settings_loading_component.dart';
 import '../components/account_settings_success_component.dart';
+import '../components/delete_account_dialog.dart';
 import '../components/guest_sign_out_dialog.dart';
 import '../controllers/account_settings_controller.dart';
 import '../controllers/account_settings_store.dart';
@@ -62,6 +64,19 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
     await controller.signOut();
   }
 
+  Future<void> onDeleteAccount() async {
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return DeleteAccountDialog(texts: widget.texts);
+      },
+    );
+
+    if (isConfirmed ?? false) {
+      await controller.deleteAccount();
+    }
+  }
+
   Future<bool> _confirmGuestSignOut() async {
     final isConfirmed = await showDialog<bool>(
       context: context,
@@ -79,11 +94,17 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
   @override
   Widget build(BuildContext context) {
     final authTexts = widget.authSettings.textsOf(context);
+    final legal = widget.authSettings.legalOf?.call(context);
 
     return ListenableBuilder(
       listenable: Listenable.merge([store, store.submission]),
       builder: (context, child) {
-        return switch (store.state) {
+        final state = store.state;
+        final showsLegal =
+            legal != null &&
+            (state is AccountSettingsStoreEmptyState ||
+                state is AccountSettingsStoreSuccessState);
+        final stateComponent = switch (state) {
           AccountSettingsStoreInitialState() => const SizedBox.shrink(),
           AccountSettingsStoreLoadingState() =>
             const AccountSettingsLoadingComponent(),
@@ -108,6 +129,9 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
                   ? () => onChangePassword(user)
                   : null,
               onSignOut: () => onSignOut(user),
+              onDeleteAccount: controller.canDeleteAccount
+                  ? onDeleteAccount
+                  : null,
             ),
           AccountSettingsStoreFailureState(:final reason) =>
             AccountSettingsFailureComponent(
@@ -117,6 +141,26 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
               onTryAgain: controller.init,
             ),
         };
+
+        if (!showsLegal) {
+          return stateComponent;
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            stateComponent,
+            const SizedBox(height: 16),
+            AccountLegalComponent(
+              legal: legal,
+              onOpenDocument: AuthLegalController(
+                widget.authSettings.urlOpener,
+                legal: legal,
+                canShowWebPages: widget.authSettings.webPageBuilder != null,
+              ).open,
+            ),
+          ],
+        );
       },
     );
   }

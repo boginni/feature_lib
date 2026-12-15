@@ -216,6 +216,9 @@ class AuthSessionStore implements AuthSessionRepository {
     return source == null ? null : AuthTokensModel.tryParse(source)?.entity;
   }
 
+  /// After the account was deleted: there is nothing left to revoke.
+  Future<void> forgetTokens() => _clearTokens();
+
   Future<void> _clearTokens() async {
     await sessionDatasource.delete();
     _userChanges.add(null);

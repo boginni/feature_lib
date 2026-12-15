@@ -49,6 +49,9 @@ dependencies:
   feature_auth_sandbox:
     path: packages/feature_auth_sandbox
 
+  feature_url_opener:
+    path: ../feature_support_lib/packages/feature_url_opener
+
   cupertino_icons: ^1.0.8
   dio: ^5.4.1
   google_fonts: ^8.0.2

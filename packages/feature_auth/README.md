@@ -24,6 +24,7 @@ An `AuthAdapter` is a bundle of small contracts. Only `session` is required, and
 | `emailVerification` | `EmailVerificationAuthRepository` |
 | `oneTimeCode` | `OneTimeCodeAuthRepository` |
 | `provider` | `ProviderAuthRepository` |
+| `accountDeletion` | `AccountDeletionAuthRepository`: deletes the account and ends the session |
 
 `feature_auth_firebase`, `feature_auth_custom` (your own server) and `feature_auth_sandbox` (offline, for testing) build the bundle. To change one piece, swap it:
 
@@ -50,6 +51,41 @@ dependencies:
 `AuthDestinationSettings(requiresVerifiedEmail: true)` sends unverified users to the verification page after signing in. It decides navigation only: real protection belongs in your server or Firestore rules.
 
 `AuthViewSettings` also takes a `headerBuilder` (your logo) and a `providerIconBuilder`. Everything else follows the app's `ThemeData`.
+
+## Terms of service and privacy policy
+
+Give `AuthViewSettings` a `legalOf`. The sign-in and sign-up pages show its notice with a button per document, and `feature_auth_settings` shows the same documents as rows. Each document is shown in one of four ways:
+
+| Content | Shows |
+| --- | --- |
+| `AuthLegalContentEntity.placeholder()` | "Not available yet", until the text exists |
+| `.markdownAsset('packages/app_assets/assets/legal/terms_of_service_en.md')` | The markdown file, drawn with Flutter widgets. Its links open in the browser |
+| `.markdown(() => repository.loadTerms())` | Markdown from anywhere else, such as your server |
+| `.webPage(uri)` | The page inside the app, with `webPageBuilder: createWebViewPageBuilder()` from `feature_auth_webview`; in the browser where there is no web view (Linux, Windows, the web) |
+| `.externalUrl(uri)` | The browser, straight from the button |
+
+```dart
+AuthLegalEntity getAppAuthLegal(BuildContext context) {
+  return AuthLegalEntity(
+    agreementNotice: context.l10n.by_continuing_you_agree_to,
+    documents: [
+      AuthLegalDocumentEntity(
+        id: 'terms-of-service',
+        title: context.l10n.terms_of_service,
+        content: AuthLegalContentEntity.markdownAsset(AppAssetsLegal.termsOfServiceEnMd),
+      ),
+    ],
+    onOpenDocumentPage: (documentId) => context.pushRoute(LegalDocumentRoute(documentId: documentId)),
+    thisDocumentIsNotAvailableYet: context.l10n.this_document_is_not_available_yet,
+    itOpenedInYourBrowser: context.l10n.it_opened_in_your_browser,
+    openAgain: context.l10n.open_again,
+  );
+}
+```
+
+The app's route (`/legal?document=terms-of-service`) builds an `AuthLegalDocumentView` with an `AuthLegalDocumentController(urlOpener, AssetAuthLegalDocumentRepository(), store: ..., documentId: ...)`, so each document also opens from a URL. Copy `lib/src/ui/auth/app_auth_legal.dart` and `routes/legal_document_route.dart` from this repo's app, and the files in `app_assets/assets/legal/`.
+
+It is a notice, not a checkbox: nothing stops sign-up until it is ticked.
 
 ## Good to know
 

@@ -45,6 +45,7 @@ class SignUpController {
 
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(
       () => _createAccount(email, password)?.then(_sendVerificationEmail),

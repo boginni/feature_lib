@@ -13,10 +13,14 @@ class SignInStore extends ChangeNotifier with DisposalSafeNotifier {
 
   Set<AuthFieldErrorEnum> _fieldErrors = const {};
   bool _isPasswordVisible = false;
+  bool _isRemembering = true;
 
   Set<AuthFieldErrorEnum> get fieldErrors => _fieldErrors;
 
   bool get isPasswordVisible => _isPasswordVisible;
+
+  /// "Remember me": keep this sign-in after the app closes.
+  bool get isRemembering => _isRemembering;
 
   set fieldErrors(Set<AuthFieldErrorEnum> value) {
     _fieldErrors = value;
@@ -25,6 +29,11 @@ class SignInStore extends ChangeNotifier with DisposalSafeNotifier {
 
   set isPasswordVisible(bool value) {
     _isPasswordVisible = value;
+    notifyListeners();
+  }
+
+  set isRemembering(bool value) {
+    _isRemembering = value;
     notifyListeners();
   }
 

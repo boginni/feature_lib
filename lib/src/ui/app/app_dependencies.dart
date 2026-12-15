@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
-import 'package:feature_settings/feature_settings.dart';
 import 'package:feature_auth_firebase/feature_auth_firebase.dart';
-import 'package:get_it/get_it.dart';
 import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
+import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_url_opener/feature_url_opener.dart';
+import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/environment_settings.dart';
@@ -68,6 +69,12 @@ class AppDependencies {
 
     i.registerLazySingleton(
       () => Settings(i.get(), plugins: const [AppearanceSettings()]),
+    );
+
+    i.registerFactory<UrlOpener>(() => const UrlLauncherUrlOpener());
+
+    i.registerFactory<AuthLegalDocumentRepository>(
+      () => const AssetAuthLegalDocumentRepository(),
     );
 
     i.registerLazySingleton<AuthAdapter>(

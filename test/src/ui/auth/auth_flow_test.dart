@@ -14,6 +14,7 @@ import 'package:custom_go_router/custom_go_router.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:feature_url_opener/feature_url_opener.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -23,6 +24,17 @@ class _MockDeviceRuntimeRepository extends Mock
     implements DeviceRuntimeRepository {}
 
 class _MockShortenUrlRepository extends Mock implements ShortenUrlRepository {}
+
+class _RecordingUrlOpener implements UrlOpener {
+  final openedUrls = <Uri>[];
+
+  @override
+  Future<bool> open(Uri uri) async {
+    openedUrls.add(uri);
+
+    return true;
+  }
+}
 
 void main() {
   late List<SandboxMessageEntity> messages;
@@ -69,6 +81,10 @@ void main() {
       plugins: const [AppearanceSettings()],
     );
     AppDependencies.registerSingleton(settings);
+    AppDependencies.registerSingleton<UrlOpener>(_RecordingUrlOpener());
+    AppDependencies.registerSingleton<AuthLegalDocumentRepository>(
+      const AssetAuthLegalDocumentRepository(),
+    );
     AppDependencies.registerSingleton(
       AppController(
         settings,
@@ -351,6 +367,33 @@ void main() {
 
       await tapText(tester, 'Sign out');
       expect(find.text('You are not signed in'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given the sign-in page when opening the terms then shows the markdown',
+    (tester) async {
+      await openApp(tester, '/sign-in');
+
+      expect(find.text('By continuing, you agree to our'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Terms of Service'));
+      await tester.tap(find.text('Terms of Service'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('1. Using the app', findRichText: true),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given an unknown document in the link when opened then says so',
+    (tester) async {
+      await openApp(tester, '/legal?document=cookies');
+
+      expect(find.text('Invalid link'), findsOneWidget);
     },
   );
 }

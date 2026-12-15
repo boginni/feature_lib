@@ -65,6 +65,27 @@ void main() {
     expect(bia.isSuccess, isTrue);
   });
 
+  test('given two accounts when one is deleted '
+      'then only that one is gone and its session ends', () async {
+    await adapter.emailPassword!.signUp('bia@example.com', 'secret1');
+    await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+
+    final deletion = await adapter.accountDeletion!.deleteAccount();
+
+    expect(deletion.isSuccess, isTrue);
+    expect((await adapter.session.currentUser()).success, isNull);
+    final deletedSignIn = await adapter.emailPassword!.signIn(
+      'ana@example.com',
+      'secret1',
+    );
+    final keptSignIn = await adapter.emailPassword!.signIn(
+      'bia@example.com',
+      'secret1',
+    );
+    expect(deletedSignIn.isFailure, isTrue);
+    expect(keptSignIn.isSuccess, isTrue);
+  });
+
   test('given a verification email when its code is used twice '
       'then only the first one counts', () async {
     await adapter.emailPassword!.signUp('a@b.co', 'secret1');

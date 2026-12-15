@@ -1,11 +1,13 @@
 import 'package:feature_auth/feature_auth.dart';
 
+import 'data/custom_account_deletion_auth_repository.dart';
 import 'data/custom_email_password_auth_repository.dart';
 import 'data/custom_email_verification_auth_repository.dart';
 import 'data/custom_guest_auth_repository.dart';
 import 'data/custom_one_time_code_auth_repository.dart';
 import 'data/custom_password_recovery_auth_repository.dart';
 import 'data/custom_provider_auth_repository.dart';
+import 'domain/contracts/custom_account_deletion_datasource.dart';
 import 'domain/contracts/custom_email_password_datasource.dart';
 import 'domain/contracts/custom_email_verification_datasource.dart';
 import 'domain/contracts/custom_guest_datasource.dart';
@@ -22,6 +24,7 @@ AuthAdapter createCustomAuthAdapter(
   CustomEmailVerificationDatasource? emailVerification,
   CustomOneTimeCodeDatasource? oneTimeCode,
   CustomProviderDatasource? provider,
+  CustomAccountDeletionDatasource? accountDeletion,
 }) {
   final session = AuthSessionStore(storage, tokensDatasource);
 
@@ -43,5 +46,8 @@ AuthAdapter createCustomAuthAdapter(
     provider: provider == null
         ? null
         : CustomProviderAuthRepository(provider, session),
+    accountDeletion: accountDeletion == null
+        ? null
+        : CustomAccountDeletionAuthRepository(accountDeletion, session),
   );
 }

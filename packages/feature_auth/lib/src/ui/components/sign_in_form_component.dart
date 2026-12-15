@@ -14,6 +14,7 @@ class SignInFormComponent extends StatelessWidget {
     required this.texts,
     required this.canRecoverPassword,
     required this.onToggleVisibility,
+    this.onRememberChanged,
     required this.onSubmit,
     required this.onForgotPassword,
     required this.onCreateAccount,
@@ -23,6 +24,9 @@ class SignInFormComponent extends StatelessWidget {
   final AuthTextsEntity texts;
   final bool canRecoverPassword;
   final VoidCallback onToggleVisibility;
+
+  /// Null hides "Remember me" (the adapter has no `rememberSession`).
+  final ValueChanged<bool>? onRememberChanged;
   final VoidCallback onSubmit;
   final VoidCallback onForgotPassword;
   final VoidCallback onCreateAccount;
@@ -55,14 +59,31 @@ class SignInFormComponent extends StatelessWidget {
             textInputAction: TextInputAction.done,
             onSubmitted: onSubmit,
           ),
-          if (canRecoverPassword)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: isSubmitting ? null : onForgotPassword,
-                child: Text(texts.forgotPassword),
-              ),
-            ),
+          Row(
+            children: [
+              if (onRememberChanged case final onRememberChanged?)
+                Expanded(
+                  child: CheckboxListTile(
+                    value: store.isRemembering,
+                    onChanged: isSubmitting
+                        ? null
+                        : (isRemembering) =>
+                              onRememberChanged(isRemembering ?? true),
+                    title: Text(texts.rememberMe),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                  ),
+                )
+              else
+                const Spacer(),
+              if (canRecoverPassword)
+                TextButton(
+                  onPressed: isSubmitting ? null : onForgotPassword,
+                  child: Text(texts.forgotPassword),
+                ),
+            ],
+          ),
           AuthSubmitButtonComponent(
             label: texts.signIn,
             isSubmitting: isSubmitting,

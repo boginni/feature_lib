@@ -8,6 +8,9 @@ class AccountSettingsTextsEntity {
     required this.signOutAndLoseYourData,
     required this.createAnAccountBeforeSigningOut,
     required this.cancel,
+    required this.deleteAccount,
+    required this.deleteYourAccount,
+    required this.yourAccountWillBeDeletedForGood,
   });
 
   final String account;
@@ -18,4 +21,7 @@ class AccountSettingsTextsEntity {
   final String signOutAndLoseYourData;
   final String createAnAccountBeforeSigningOut;
   final String cancel;
+  final String deleteAccount;
+  final String deleteYourAccount;
+  final String yourAccountWillBeDeletedForGood;
 }

@@ -27,6 +27,8 @@ class AccountSettingsController {
     return hasPasswords && user.email.isNotEmpty;
   }
 
+  bool get canDeleteAccount => adapter.accountDeletion != null;
+
   bool canUpgradeGuest(AuthUserEntity user) =>
       adapter.guest != null && user.isGuest;
 
@@ -46,6 +48,17 @@ class AccountSettingsController {
       store: store.submission,
     );
     final result = await submissionController.submit(adapter.session.signOut);
+
+    return result?.isSuccess ?? false;
+  }
+
+  Future<bool> deleteAccount() async {
+    final submissionController = AuthSubmissionController(
+      store: store.submission,
+    );
+    final result = await submissionController.submit(
+      () => adapter.accountDeletion?.deleteAccount(),
+    );
 
     return result?.isSuccess ?? false;
   }

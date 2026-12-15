@@ -99,5 +99,14 @@
     "we_will_send_a_link_to_x": "We will send a link to {x}",
     "sign_out_and_lose_your_data": "Sign out and lose your data?",
     "create_an_account_before_signing_out": "You are using the app without an account. Create one before signing out to keep your data.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "delete_account": "Delete account",
+    "delete_your_account": "Delete your account?",
+    "your_account_will_be_deleted_for_good": "Your account and its data will be deleted for good. This can't be undone.",
+    "terms_of_service": "Terms of Service",
+    "privacy_policy": "Privacy Policy",
+    "by_continuing_you_agree_to": "By continuing, you agree to our",
+    "this_document_is_not_available_yet": "This document isn't available yet.",
+    "it_opened_in_your_browser": "It opened in your browser.",
+    "open_again": "Open again"
 }

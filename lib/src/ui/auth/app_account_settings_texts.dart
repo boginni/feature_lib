@@ -14,5 +14,8 @@ AccountSettingsTextsEntity getAppAccountSettingsTexts(BuildContext context) {
     signOutAndLoseYourData: l10n.sign_out_and_lose_your_data,
     createAnAccountBeforeSigningOut: l10n.create_an_account_before_signing_out,
     cancel: l10n.cancel,
+    deleteAccount: l10n.delete_account,
+    deleteYourAccount: l10n.delete_your_account,
+    yourAccountWillBeDeletedForGood: l10n.your_account_will_be_deleted_for_good,
   );
 }

@@ -16,5 +16,6 @@ AuthAdapter createSandboxAuthAdapter(
     emailVerification: datasource,
     oneTimeCode: datasource,
     provider: datasource,
+    accountDeletion: datasource,
   );
 }

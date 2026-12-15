@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../../domain/contracts/one_time_code_datasource.dart';
 import '../../domain/contracts/provider_credential_datasource.dart';
 import '../firebase_sdk_platform_format.dart';
+import 'flutterfire_account_deletion_auth_repository.dart';
 import 'flutterfire_auth_datasource.dart';
 import 'flutterfire_email_password_auth_repository.dart';
 import 'flutterfire_email_verification_auth_repository.dart';
@@ -40,6 +41,7 @@ AuthAdapter createFlutterFireAuthAdapter(
     session: FlutterFireSessionAuthRepository(datasource),
     emailPassword: FlutterFireEmailPasswordAuthRepository(datasource),
     guest: FlutterFireGuestAuthRepository(datasource),
+    accountDeletion: FlutterFireAccountDeletionAuthRepository(datasource),
     passwordRecovery: FlutterFirePasswordRecoveryAuthRepository(datasource),
     emailVerification: FlutterFireEmailVerificationAuthRepository(datasource),
     provider: hasProviders

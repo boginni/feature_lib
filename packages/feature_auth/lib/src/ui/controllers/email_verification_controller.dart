@@ -47,6 +47,7 @@ class EmailVerificationController {
   Future<bool> resendEmail() async {
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(
       () => adapter.emailVerification?.sendVerificationEmail(),
@@ -58,6 +59,7 @@ class EmailVerificationController {
   Future<bool> checkVerification() async {
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(
       adapter.session.reloadUser,
@@ -76,6 +78,7 @@ class EmailVerificationController {
   Future<bool> signOut() async {
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(adapter.session.signOut);
 

@@ -1,5 +1,5 @@
 name: feature_auth
-description: "Sign-in, sign-up, password recovery, email verification and one-time code pages, with their logic, over any backend."
+description: "Sign-in, sign-up, password recovery, email verification and one-time code pages, with their logic, over any backend, and the terms and privacy pages they link to."
 version: 0.1.0
 publish_to: 'none'
 
@@ -13,6 +13,9 @@ dependencies:
     sdk: flutter
   error_handler_with_result:
     path: ../../../feature_support_lib/packages/error_handler_with_result
+  feature_url_opener:
+    path: ../../../feature_support_lib/packages/feature_url_opener
+  flutter_markdown_plus: ^1.1.0
   shared_preferences: ^2.5.0
 
 dev_dependencies:

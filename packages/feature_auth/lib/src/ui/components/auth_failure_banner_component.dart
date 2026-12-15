@@ -8,10 +8,14 @@ class AuthFailureBannerComponent extends StatelessWidget {
     super.key,
     required this.reason,
     required this.texts,
+    this.detail = '',
   });
 
   final AuthFailureReasonEnum? reason;
   final AuthTextsEntity texts;
+
+  /// The failure in full, shown under the message in debug mode.
+  final String detail;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +43,24 @@ class AuthFailureBannerComponent extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, color: colorScheme.onErrorContainer),
             Expanded(
-              child: Text(
-                texts.failure(reason),
-                style: TextStyle(color: colorScheme.onErrorContainer),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  Text(
+                    texts.failure(reason),
+                    style: TextStyle(color: colorScheme.onErrorContainer),
+                  ),
+                  if (detail.isNotEmpty)
+                    SelectableText(
+                      detail,
+                      style: TextStyle(
+                        color: colorScheme.onErrorContainer,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                ],
               ),
             ),
           ],

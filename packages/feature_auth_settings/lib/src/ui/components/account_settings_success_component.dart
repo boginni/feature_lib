@@ -17,6 +17,7 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
     required this.onVerifyEmail,
     required this.onChangePassword,
     required this.onSignOut,
+    required this.onDeleteAccount,
   });
 
   final AuthUserEntity user;
@@ -27,6 +28,7 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
   final VoidCallback? onVerifyEmail;
   final VoidCallback? onChangePassword;
   final VoidCallback onSignOut;
+  final VoidCallback? onDeleteAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,12 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
               icon: Icons.logout,
               onTap: isSubmitting ? null : onSignOut,
             ),
+            if (onDeleteAccount != null)
+              ActionSettingTile(
+                title: texts.deleteAccount,
+                icon: Icons.delete_forever_outlined,
+                onTap: isSubmitting ? null : onDeleteAccount,
+              ),
           ],
         ),
       ],

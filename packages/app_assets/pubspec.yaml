@@ -16,3 +16,4 @@ dependencies:
 flutter:
   assets:
     - assets/resources/
+    - assets/legal/

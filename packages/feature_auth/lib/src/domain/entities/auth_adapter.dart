@@ -1,3 +1,4 @@
+import '../contracts/account_deletion_auth_repository.dart';
 import '../contracts/auth_session_repository.dart';
 import '../contracts/email_password_auth_repository.dart';
 import '../contracts/email_verification_auth_repository.dart';
@@ -5,6 +6,7 @@ import '../contracts/guest_auth_repository.dart';
 import '../contracts/one_time_code_auth_repository.dart';
 import '../contracts/password_recovery_auth_repository.dart';
 import '../contracts/provider_auth_repository.dart';
+import '../contracts/remember_session_auth_repository.dart';
 
 class AuthAdapter {
   const AuthAdapter({
@@ -15,6 +17,9 @@ class AuthAdapter {
     this.emailVerification,
     this.oneTimeCode,
     this.provider,
+    this.accountDeletion,
+    this.rememberSession,
+    this.isDebugMode = false,
   });
 
   final AuthSessionRepository session;
@@ -24,6 +29,14 @@ class AuthAdapter {
   final EmailVerificationAuthRepository? emailVerification;
   final OneTimeCodeAuthRepository? oneTimeCode;
   final ProviderAuthRepository? provider;
+  final AccountDeletionAuthRepository? accountDeletion;
+
+  /// Offers "Remember me" on the sign-in screen; null hides it, and every session is kept.
+  final RememberSessionAuthRepository? rememberSession;
+
+  /// Shows every failure's full detail under the auth screens' error message, and logs it with its stack
+  /// trace. For setting a project up; keep it off in releases, where users see only the friendly text.
+  final bool isDebugMode;
 
   AuthAdapter copyWith({
     EmailPasswordAuthRepository? emailPassword,
@@ -32,6 +45,9 @@ class AuthAdapter {
     EmailVerificationAuthRepository? emailVerification,
     OneTimeCodeAuthRepository? oneTimeCode,
     ProviderAuthRepository? provider,
+    AccountDeletionAuthRepository? accountDeletion,
+    RememberSessionAuthRepository? rememberSession,
+    bool? isDebugMode,
   }) {
     return AuthAdapter(
       session: session,
@@ -41,6 +57,9 @@ class AuthAdapter {
       emailVerification: emailVerification ?? this.emailVerification,
       oneTimeCode: oneTimeCode ?? this.oneTimeCode,
       provider: provider ?? this.provider,
+      accountDeletion: accountDeletion ?? this.accountDeletion,
+      rememberSession: rememberSession ?? this.rememberSession,
+      isDebugMode: isDebugMode ?? this.isDebugMode,
     );
   }
 }

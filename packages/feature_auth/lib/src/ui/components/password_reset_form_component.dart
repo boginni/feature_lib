@@ -30,6 +30,7 @@ class PasswordResetFormComponent extends StatelessWidget {
         const SizedBox(height: 24),
         AuthFailureBannerComponent(
           reason: store.submission.failureReason,
+          detail: store.submission.failureDetail,
           texts: texts,
         ),
         NewPasswordFieldsComponent(

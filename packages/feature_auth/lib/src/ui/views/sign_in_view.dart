@@ -1,16 +1,18 @@
-import 'package:flutter/material.dart';
-
 import '../../domain/entities/auth_user_entity.dart';
+
 import '../components/auth_failure_banner_component.dart';
 import '../components/auth_heading_component.dart';
+import '../components/auth_legal_notice_component.dart';
 import '../components/auth_page_component.dart';
 import '../components/sign_in_alternatives_component.dart';
 import '../components/sign_in_form_component.dart';
+import '../controllers/auth_legal_controller.dart';
 import '../controllers/sign_in_controller.dart';
 import '../controllers/sign_in_store.dart';
 import '../entities/auth_navigator.dart';
 import '../entities/auth_view_settings.dart';
 import 'auth_navigation_extension.dart';
+import 'package:flutter/material.dart';
 
 class SignInView extends StatefulWidget {
   const SignInView({
@@ -56,6 +58,7 @@ class _SignInViewState extends State<SignInView> {
   @override
   Widget build(BuildContext context) {
     final texts = widget.settings.textsOf(context);
+    final legal = widget.settings.legalOf?.call(context);
 
     return AuthPageComponent(
       settings: widget.settings,
@@ -71,6 +74,7 @@ class _SignInViewState extends State<SignInView> {
               const SizedBox(height: 24),
               AuthFailureBannerComponent(
                 reason: store.submission.failureReason,
+                detail: store.submission.failureDetail,
                 texts: texts,
               ),
               if (adapter.emailPassword != null) ...[
@@ -79,6 +83,9 @@ class _SignInViewState extends State<SignInView> {
                   texts: texts,
                   canRecoverPassword: adapter.passwordRecovery != null,
                   onToggleVisibility: controller.togglePasswordVisibility,
+                  onRememberChanged: adapter.rememberSession == null
+                      ? null
+                      : controller.setRemembering,
                   onSubmit: () => authenticate(controller.signIn),
                   onForgotPassword: () =>
                       navigator.openPasswordRecovery(context),
@@ -99,6 +106,17 @@ class _SignInViewState extends State<SignInView> {
                 onContinueAsGuest: () =>
                     authenticate(controller.continueAsGuest),
               ),
+              if (legal != null) ...[
+                const SizedBox(height: 24),
+                AuthLegalNoticeComponent(
+                  legal: legal,
+                  onOpenDocument: AuthLegalController(
+                    widget.settings.urlOpener,
+                    legal: legal,
+                    canShowWebPages: widget.settings.webPageBuilder != null,
+                  ).open,
+                ),
+              ],
             ],
           );
         },

@@ -14,6 +14,7 @@ void main() {
   late AuthAdapter adapter;
   late FakeAuthNavigator navigator;
   late int guestUpgrades;
+  late List<String> openedLinks;
 
   setUp(() {
     messages = [];
@@ -28,11 +29,35 @@ void main() {
     );
     navigator = FakeAuthNavigator();
     guestUpgrades = 0;
+    openedLinks = [];
   });
+
+  AuthLegalEntity legalOf(BuildContext context) {
+    return AuthLegalEntity(
+      agreementNotice: 'agreementNotice',
+      documents: const [
+        AuthLegalDocumentEntity(
+          id: 'termsOfService',
+          title: 'termsOfService',
+          content: AuthLegalContentEntity.placeholder(),
+        ),
+        AuthLegalDocumentEntity(
+          id: 'privacyPolicy',
+          title: 'privacyPolicy',
+          content: AuthLegalContentEntity.placeholder(),
+        ),
+      ],
+      onOpenDocumentPage: openedLinks.add,
+      thisDocumentIsNotAvailableYet: 'thisDocumentIsNotAvailableYet',
+      itOpenedInYourBrowser: 'itOpenedInYourBrowser',
+      openAgain: 'openAgain',
+    );
+  }
 
   Future<void> openView(
     WidgetTester tester, {
     AuthAdapter? customAdapter,
+    bool hasLegal = false,
   }) async {
     final store = AccountSettingsStore();
     addTearDown(store.dispose);
@@ -50,6 +75,7 @@ void main() {
             authSettings: AuthViewSettings(
               textsOf: (context) => const FakeAuthTexts(),
               navigator: navigator,
+              legalOf: hasLegal ? legalOf : null,
             ),
             texts: fakeAccountSettingsTexts,
             onUpgradeGuest: () => guestUpgrades++,
@@ -180,6 +206,7 @@ void main() {
 
       expect(find.text('verifyYourEmail'), findsNothing);
       expect(find.text('changePassword'), findsNothing);
+      expect(find.text('deleteAccount'), findsNothing);
       expect(find.text('signOut'), findsOneWidget);
     },
   );
@@ -210,6 +237,70 @@ void main() {
 
       await tapText(tester, 'tryAgain');
       expect(find.text('youAreNotSignedIn'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a user when deleting the account then asks first and deletes it',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      await tapText(tester, 'deleteAccount');
+      expect(find.text('deleteYourAccount'), findsOneWidget);
+
+      await tapText(tester, 'cancel');
+      expect((await adapter.session.currentUser()).success, isNotNull);
+
+      await tapText(tester, 'deleteAccount');
+      await tapText(tester, 'deleteAccount');
+
+      expect(find.text('youAreNotSignedIn'), findsOneWidget);
+      final signIn = await adapter.emailPassword!.signIn(
+        'ana@example.com',
+        'secret1',
+      );
+      expect(signIn.isFailure, isTrue);
+    },
+  );
+
+  testWidgets(
+    'given an old sign-in when deleting the account then explains it',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+      backend.failNextRequest(AuthFailureReasonEnum.recentSignInRequired);
+
+      await tapText(tester, 'deleteAccount');
+      await tapText(tester, 'deleteAccount');
+
+      expect(find.text('failure recentSignInRequired'), findsOneWidget);
+      expect((await adapter.session.currentUser()).success, isNotNull);
+    },
+  );
+
+  testWidgets(
+    'given legal links when signed in or out then shows and opens them',
+    (tester) async {
+      await openView(tester, hasLegal: true);
+
+      await tapText(tester, 'termsOfService');
+      expect(openedLinks, ['termsOfService']);
+
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await tester.pumpAndSettle();
+
+      await tapText(tester, 'privacyPolicy');
+      expect(openedLinks, ['termsOfService', 'privacyPolicy']);
+    },
+  );
+
+  testWidgets(
+    'given no legal links when opened then shows no legal rows',
+    (tester) async {
+      await openView(tester);
+
+      expect(find.text('termsOfService'), findsNothing);
     },
   );
 }

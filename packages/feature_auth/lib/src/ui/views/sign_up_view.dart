@@ -1,16 +1,18 @@
-import 'package:flutter/material.dart';
-
 import '../components/auth_failure_banner_component.dart';
+
 import '../components/auth_heading_component.dart';
+import '../components/auth_legal_notice_component.dart';
 import '../components/auth_page_component.dart';
 import '../components/auth_submit_button_component.dart';
 import '../components/email_field_component.dart';
 import '../components/new_password_fields_component.dart';
+import '../controllers/auth_legal_controller.dart';
 import '../controllers/sign_up_controller.dart';
 import '../controllers/sign_up_store.dart';
 import '../entities/auth_navigator.dart';
 import '../entities/auth_view_settings.dart';
 import 'auth_navigation_extension.dart';
+import 'package:flutter/material.dart';
 
 class SignUpView extends StatefulWidget {
   const SignUpView({
@@ -56,6 +58,7 @@ class _SignUpViewState extends State<SignUpView> {
   @override
   Widget build(BuildContext context) {
     final texts = widget.settings.textsOf(context);
+    final legal = widget.settings.legalOf?.call(context);
 
     return AuthPageComponent(
       settings: widget.settings,
@@ -77,6 +80,7 @@ class _SignUpViewState extends State<SignUpView> {
                 const SizedBox(height: 24),
                 AuthFailureBannerComponent(
                   reason: store.submission.failureReason,
+                  detail: store.submission.failureDetail,
                   texts: texts,
                 ),
                 EmailFieldComponent(
@@ -108,6 +112,17 @@ class _SignUpViewState extends State<SignUpView> {
                         ? null
                         : () => navigator.openSignIn(context),
                     child: Text(texts.iAlreadyHaveAnAccount),
+                  ),
+                ],
+                if (legal != null) ...[
+                  const SizedBox(height: 24),
+                  AuthLegalNoticeComponent(
+                    legal: legal,
+                    onOpenDocument: AuthLegalController(
+                      widget.settings.urlOpener,
+                      legal: legal,
+                      canShowWebPages: widget.settings.webPageBuilder != null,
+                    ).open,
                   ),
                 ],
               ],

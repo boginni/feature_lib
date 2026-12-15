@@ -56,6 +56,7 @@ class AuthTextsEntity {
     required this.enterTheCodeSentToX,
     required this.failure,
     required this.fieldError,
+    this.rememberMe = 'Remember me',
   });
 
   final String signIn;
@@ -111,4 +112,7 @@ class AuthTextsEntity {
   final String Function(String destination) enterTheCodeSentToX;
   final String Function(AuthFailureReasonEnum reason) failure;
   final String Function(AuthFieldErrorEnum error) fieldError;
+
+  /// The sign-in checkbox that keeps the session after the app closes.
+  final String rememberMe;
 }

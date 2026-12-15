@@ -164,6 +164,10 @@ class FirebaseAuthDatasource {
     });
   }
 
+  Future<void> deleteAccount(String accessToken) async {
+    await _postToIdentity('accounts:delete', {'idToken': accessToken});
+  }
+
   Future<void> confirmEmail(String code) async {
     await _postToIdentity('accounts:update', {'oobCode': code});
   }
@@ -284,7 +288,9 @@ class FirebaseAuthDatasource {
       throw AuthFailure(
         AuthFailureReasonEnum.serverUnavailable,
         s,
-        detail: e.message ?? e.type.name,
+        detail: settings.isDebugMode
+            ? 'POST $url: ${e.type.name} ${e.message ?? ''} ${e.error ?? ''}'
+            : e.message ?? e.type.name,
       );
     }
 
@@ -296,28 +302,32 @@ class FirebaseAuthDatasource {
       return data;
     }
 
+    final answer = settings.isDebugMode
+        ? '\nPOST $url -> HTTP $status\n$data'
+        : '';
+
     if (status >= 500) {
       throw AuthFailure(
         AuthFailureReasonEnum.serverUnavailable,
         StackTrace.current,
-        detail: 'HTTP $status',
+        detail: 'HTTP $status$answer',
       );
     }
 
     final error = data is Map ? data['error'] : null;
     final message = error is Map ? _toText(error['message']) : '';
 
-    throw _failureFrom(message.isEmpty ? 'HTTP $status' : message);
+    throw _failureFrom(message.isEmpty ? 'HTTP $status' : message, answer);
   }
 
   /// Messages come as 'WEAK_PASSWORD : Password should be at least...'.
-  AuthFailure _failureFrom(String message) {
+  AuthFailure _failureFrom(String message, [String answer = '']) {
     final code = message.split(RegExp(r'[\s:]')).first;
 
     return AuthFailure(
       firebaseFailureReasons[code] ?? AuthFailureReasonEnum.unknown,
       StackTrace.current,
-      detail: message,
+      detail: '$message$answer',
     );
   }
 }

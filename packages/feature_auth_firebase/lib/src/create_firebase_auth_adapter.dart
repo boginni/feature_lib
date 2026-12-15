@@ -37,7 +37,7 @@ AuthAdapter createFirebaseAuthAdapter(
       firebaseApp != null && platformFormat.runsFirebaseSdk;
 
   if (canUseFirebaseSdk) {
-    return createFlutterFireAuthAdapter(
+    final flutterFireAdapter = createFlutterFireAuthAdapter(
       FirebaseAuth.instanceFor(app: firebaseApp),
       platform: platformFormat,
       languageCode: languageCode,
@@ -47,9 +47,11 @@ AuthAdapter createFirebaseAuthAdapter(
       signsInWithPhoneCodes:
           signsInWithPhoneCodes || phoneVerificationTokenDatasource != null,
     );
+
+    return flutterFireAdapter.copyWith(isDebugMode: settings.isDebugMode);
   }
 
-  return createRestFirebaseAuthAdapter(
+  final restAdapter = createRestFirebaseAuthAdapter(
     dio,
     storage,
     settings: settings,
@@ -57,6 +59,14 @@ AuthAdapter createFirebaseAuthAdapter(
     credentialDatasources: credentialDatasources,
     oneTimeCodeDatasource: oneTimeCodeDatasource,
     phoneVerificationTokenDatasource: phoneVerificationTokenDatasource,
+  );
+
+  return restAdapter.copyWith(
+    isDebugMode: settings.isDebugMode,
+    rememberSession: switch (storage) {
+      final RememberSessionAuthRepository rememberSession => rememberSession,
+      _ => null,
+    },
   );
 }
 

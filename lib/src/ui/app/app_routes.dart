@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/routes/auth_action_route.dart';
 import '../auth/routes/email_verification_route.dart';
+import '../auth/routes/legal_document_route.dart';
 import '../auth/routes/one_time_code_route.dart';
 import '../auth/routes/password_recovery_route.dart';
 import '../auth/routes/password_reset_route.dart';
@@ -62,6 +63,9 @@ class AppRoutes {
         ),
         CustomGoRoute(
           config: AuthActionRouteConfig(),
+        ),
+        CustomGoRoute(
+          config: LegalDocumentRouteConfig(),
         ),
       ],
     );

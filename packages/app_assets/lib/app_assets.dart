@@ -2,3 +2,4 @@
 library;
 
 export 'src/app_assets_resources.g.dart';
+export 'src/app_assets_legal.g.dart';

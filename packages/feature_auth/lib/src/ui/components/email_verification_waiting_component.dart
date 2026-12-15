@@ -38,6 +38,7 @@ class EmailVerificationWaitingComponent extends StatelessWidget {
         const SizedBox(height: 24),
         AuthFailureBannerComponent(
           reason: submission.failureReason,
+          detail: submission.failureDetail,
           texts: texts,
         ),
         AuthSubmitButtonComponent(

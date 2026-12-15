@@ -98,5 +98,14 @@
     "we_will_send_a_link_to_x": "Enviaremos um link para {x}",
     "sign_out_and_lose_your_data": "Sair e perder seus dados?",
     "create_an_account_before_signing_out": "Você está usando o app sem uma conta. Crie uma antes de sair para manter seus dados.",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "delete_account": "Excluir conta",
+    "delete_your_account": "Excluir sua conta?",
+    "your_account_will_be_deleted_for_good": "Sua conta e seus dados serão excluídos para sempre. Isso não pode ser desfeito.",
+    "terms_of_service": "Termos de Uso",
+    "privacy_policy": "Política de Privacidade",
+    "by_continuing_you_agree_to": "Ao continuar, você concorda com nossos",
+    "this_document_is_not_available_yet": "Este documento ainda não está disponível.",
+    "it_opened_in_your_browser": "Ele foi aberto no seu navegador.",
+    "open_again": "Abrir de novo"
 }

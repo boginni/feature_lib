@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
 
+import 'firebase_account_deletion_auth_repository.dart';
 import 'firebase_auth_datasource.dart';
 import 'firebase_auth_tokens_datasource.dart';
 import 'firebase_email_password_auth_repository.dart';
@@ -39,6 +40,7 @@ AuthAdapter createRestFirebaseAuthAdapter(
     session: session,
     emailPassword: FirebaseEmailPasswordAuthRepository(datasource, session),
     guest: FirebaseGuestAuthRepository(datasource, session),
+    accountDeletion: FirebaseAccountDeletionAuthRepository(datasource, session),
     passwordRecovery: FirebasePasswordRecoveryAuthRepository(datasource),
     emailVerification: FirebaseEmailVerificationAuthRepository(
       datasource,

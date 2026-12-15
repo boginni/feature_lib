@@ -135,6 +135,10 @@ class FlutterFireAuthDatasource {
     });
   }
 
+  Future<void> deleteAccount() {
+    return _translateFailures(() => _requireUser().delete());
+  }
+
   Future<void> confirmEmail(String code) {
     return _translateFailures(() => auth.applyActionCode(code));
   }

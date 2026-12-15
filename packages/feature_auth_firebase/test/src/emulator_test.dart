@@ -180,6 +180,22 @@ void main() {
     expect(result.success.isEmailVerified, isTrue);
   });
 
+  test('given a signed-in user when deleting the account '
+      'then the session ends and the account is gone', () async {
+    await adapter.emailPassword!.signUp('a@b.co', 'secret1');
+
+    final deletion = await adapter.accountDeletion!.deleteAccount();
+
+    expect(deletion.isSuccess, isTrue);
+    expect((await adapter.session.currentUser()).success, isNull);
+    expect(await storage.read(), isNull);
+    final signIn = await adapter.emailPassword!.signIn('a@b.co', 'secret1');
+    expect(
+      (signIn.failure as AuthFailure).reason,
+      AuthFailureReasonEnum.invalidCredentials,
+    );
+  });
+
   test('given a deleted account when reloading '
       'then the session ends', () async {
     await adapter.emailPassword!.signUp('a@b.co', 'secret1');

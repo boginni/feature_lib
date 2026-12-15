@@ -63,6 +63,7 @@ class OneTimeCodeController {
 
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(
       () => adapter.oneTimeCode?.verifyCode(challenge.id, code),
@@ -81,6 +82,7 @@ class OneTimeCodeController {
   Future<bool> _requestCodeFor(String destination) async {
     final submissionController = AuthSubmissionController(
       store: store.submission,
+      isDebugMode: adapter.isDebugMode,
     );
     final result = await submissionController.submit(
       () => adapter.oneTimeCode?.requestCode(destination),

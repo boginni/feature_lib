@@ -34,6 +34,16 @@ class SandboxAccountsDatasource {
     );
   }
 
+  Future<void> delete(String id) async {
+    final otherAccounts = (await _readAll()).where(
+      (savedAccount) => savedAccount.user.id != id,
+    );
+
+    await sessionDatasource.write(
+      SandboxAccountsModel(otherAccounts.toList()).toJson(),
+    );
+  }
+
   Future<SandboxAccountEntity?> _firstWhere(
     bool Function(SandboxAccountEntity account) matches,
   ) async {

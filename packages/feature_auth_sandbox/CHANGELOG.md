@@ -6,6 +6,7 @@
 
 - `SandboxAuthAdapter.create(...)` → `createSandboxAuthAdapter(...)`.
 - **Renamed:** `SandboxAuthBackend` → `SandboxAuthDatasource`. It now takes a `SandboxAuthStore`, which holds the codes it sent.
+- **Added:** deleting the account (`adapter.accountDeletion`).
 
 ## 0.1.0
 

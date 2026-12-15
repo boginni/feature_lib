@@ -15,7 +15,8 @@ class SandboxAuthDatasource
         CustomPasswordRecoveryDatasource,
         CustomEmailVerificationDatasource,
         CustomOneTimeCodeDatasource,
-        CustomProviderDatasource {
+        CustomProviderDatasource,
+        CustomAccountDeletionDatasource {
   const SandboxAuthDatasource(
     this.accounts, {
     required this.store,
@@ -212,6 +213,14 @@ class SandboxAuthDatasource
 
   @override
   Future<void> revoke(AuthTokensEntity tokens) => _simulateResponse();
+
+  @override
+  Future<void> deleteAccount(AuthTokensEntity tokens) async {
+    await _simulateResponse();
+    final user = await _requireSignedInUser(tokens);
+
+    await accounts.delete(user.id);
+  }
 
   /// Even a zero delay needs a timer, which never fires in a widget test that
   /// awaits the datasource without pumping.

@@ -6,6 +6,7 @@
 - New dependencies: `firebase_auth` and `firebase_core`.
 - `FirebaseAuthAdapter.create(...)` → `createFirebaseAuthAdapter(...)`, whose parameters are now `credentialDatasources`, `oneTimeCodeDatasource` and `phoneVerificationTokenDatasource`.
 - **Renamed:** `ProviderCredentialSource` → `ProviderCredentialDatasource`, `GoogleDesktopCredentialSource` → `GoogleDesktopCredentialDatasource`, `OneTimeCodeServer` → `OneTimeCodeDatasource`, `PhoneVerificationTokenSource` → `PhoneVerificationTokenDatasource`.
+- **Added:** `adapter.accountDeletion`, on both `firebase_auth` and REST. Firebase refuses it a while after sign-in (`recentSignInRequired`): the user signs in again and retries.
 
 ## 0.1.0
 

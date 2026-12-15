@@ -32,7 +32,8 @@ Nothing is sent, and the package shows nothing on screen. Each email or code goe
 | Links | A new code per email, good for one use, lost when the app restarts |
 | Providers | Sign in as `google@example.com`, `apple@example.com`… |
 | Starting accounts | `SandboxAccountsDatasource(storage, initialAccounts: [...])`, used while the storage is empty |
-| Failures | `backend.failNextRequest(AuthFailureReasonEnum.serverUnavailable)` |
+| Deleting the account | Removes it from the saved accounts |
+| Failures | `backend.failNextRequest(AuthFailureReasonEnum.serverUnavailable)`, or `recentSignInRequired` to try the deletion refused |
 | Expired tokens | `sessionLifetime: Duration.zero` refreshes on every use |
 
 ## In tests
