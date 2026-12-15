@@ -27,12 +27,7 @@ Future<void> main() async {
   AppDependencies.registerSingleton(controller);
 
   runApp(
-    AppWidget(
-      controller: controller,
-      sandboxInboxController: environment.usesSandboxAuth
-          ? AppDependencies.get()
-          : null,
-    ),
+    AppWidget(controller: controller),
   );
 
   if (loadResult.isFailure) {

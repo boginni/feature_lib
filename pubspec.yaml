@@ -43,11 +43,11 @@ dependencies:
   feature_settings_components:
     path: packages/feature_settings_components
 
-  firebase_auth_adapter:
-    path: packages/firebase_auth_adapter
+  feature_auth_firebase:
+    path: packages/feature_auth_firebase
 
-  sandbox_auth_adapter:
-    path: packages/sandbox_auth_adapter
+  feature_auth_sandbox:
+    path: packages/feature_auth_sandbox
 
   cupertino_icons: ^1.0.8
   dio: ^5.4.1

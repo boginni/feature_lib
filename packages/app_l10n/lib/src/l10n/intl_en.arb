@@ -82,8 +82,6 @@
     "password_cannot_be_empty": "Password cannot be empty",
     "password_must_have_at_least_x_characters": "Password must have at least {x} characters",
     "passwords_do_not_match": "Passwords do not match",
-    "sandbox_inbox": "Sandbox inbox",
-    "no_messages_yet": "No messages yet",
     "code_cannot_be_empty": "Code cannot be empty",
     "settings": "Settings",
     "appearance": "Appearance",

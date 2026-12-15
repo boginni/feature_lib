@@ -26,9 +26,9 @@ packages/
   feature_auth_settings/     # the account section of a settings page
   feature_git/               # git on many repositories: status, commit, push
   feature_git_components/    # widgets, dialogs and a ready page for it
-  firebase_auth_adapter/     # Firebase behind the feature_auth contracts
-  custom_auth_adapter/       # your own server behind them
-  sandbox_auth_adapter/      # an offline server inside the app, for testing
+  feature_auth_firebase/     # Firebase behind the feature_auth contracts
+  feature_auth_custom/       # your own server behind them
+  feature_auth_sandbox/      # an offline server inside the app, for testing
 test/                        # unit and golden tests mirroring lib/src
 icons/                       # launcher icons for Android / iOS / Web
 ```
@@ -54,7 +54,7 @@ flutter run --dart-define=USES_SANDBOX_AUTH=true --dart-define=INITIAL_PATH=/sig
 ```
 
 Everything runs offline: accounts are saved on this computer, the one-time code is
-`123456`, and the "Sandbox inbox" button shows the emails that would have been sent. How to use the packages in
+`123456`, and new accounts start with their email verified. How to use the packages in
 another project: [`packages/feature_auth`](packages/feature_auth/README.md) and
 [`packages/feature_settings`](packages/feature_settings/README.md).
 

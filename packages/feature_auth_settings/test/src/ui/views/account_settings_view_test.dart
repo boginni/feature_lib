@@ -2,7 +2,7 @@ import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_auth_settings/feature_auth_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
+import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
 
 import '../../../fakes/failing_once_auth_session_datasource.dart';
 import '../../../fakes/fake_auth_navigator.dart';

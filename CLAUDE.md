@@ -32,7 +32,7 @@ flutter test                      # template: 3 known failures, the example gold
 flutter test --update-goldens
 flutter run --dart-define-from-file=.env
 flutter run --dart-define=USES_SANDBOX_AUTH=true --dart-define=INITIAL_PATH=/sign-in   # auth pages, no Firebase
-cd packages/firebase_auth_adapter && firebase emulators:exec --only auth --project demo-feature-auth "flutter test --run-skipped -t emulator"
+cd packages/feature_auth_firebase && firebase emulators:exec --only auth --project demo-feature-auth "flutter test --run-skipped -t emulator"
 cd packages/app_l10n && flutter gen-l10n
 cd packages/app_assets && dart run scripts/generate_sources.dart
 ```
@@ -65,17 +65,17 @@ Each package is built to be **exported to another project as is**.
 | `feature_auth` | Sign-in, sign-up, recovery, email verification and one-time code pages, their logic, and the auth contracts (`AuthAdapter`) | `error_handler_with_result` |
 | `feature_settings` | Saved settings: typed values, defaults, changes as streams, delayed saving, and plugins declaring each app's own. Pure Dart, no UI and no state management | `error_handler_with_result` |
 | `feature_settings_components` | Rows, groups and layouts for a settings page, taking values and callbacks | — |
-| `feature_auth_settings` | The account section of a settings page: who is signed in, guest upgrade, email verification, password change and sign out. Joins the two features so that neither knows the other | `feature_auth`, `feature_settings_components`, `error_handler_with_result`; `sandbox_auth_adapter` in tests |
+| `feature_auth_settings` | The account section of a settings page: who is signed in, guest upgrade, email verification, password change and sign out. Joins the two features so that neither knows the other | `feature_auth`, `feature_settings_components`, `error_handler_with_result`; `feature_auth_sandbox` in tests |
 | `feature_git` | Git on many repositories at once, through the `git` command: status, diffs, fetch, commit and push. Pure Dart, no UI, so command-line tools use it too | `error_handler_with_result` |
 | `feature_git_components` | The stores, controllers, widgets, dialogs and ready page (`GitRepositoriesView`) over it | `feature_git`, `error_handler_with_result` |
-| `firebase_auth_adapter` | `feature_auth` contracts over Firebase's REST API (no FlutterFire: it has no Linux support) | `feature_auth`, `error_handler_with_result` |
-| `custom_auth_adapter` | `feature_auth` contracts over your own server | `feature_auth`, `error_handler_with_result` |
-| `sandbox_auth_adapter` | An offline server inside the app, with an inbox for the emails and codes, for trying and testing; never in production | `custom_auth_adapter`, `feature_auth` |
+| `feature_auth_firebase` | `feature_auth` contracts over the official `firebase_auth` where it runs, and over Firebase's REST API on Linux, where it doesn't | `feature_auth`, `error_handler_with_result` |
+| `feature_auth_custom` | `feature_auth` contracts over your own server | `feature_auth`, `error_handler_with_result` |
+| `feature_auth_sandbox` | An offline server inside the app, for trying and testing; never in production. It shows nothing on screen: emails and codes go to `onMessageSent` | `feature_auth_custom`, `feature_auth` |
 
 `error_handler_with_result` (`Result<T>`, the `Failure` hierarchy) and `custom_go_router` (typed routes over `go_router`) come from `../feature_support_lib/packages/`, by path, shared with the other projects; change them there.
 
 **Feature packages** (`feature_<name>`, with the next ones, such as payment, following `feature_auth`) are shared with other projects by path, so they also follow these rules:
-- `domain/` (entities, contracts), `data/` (storage, I/O) and `ui/` (stores, controllers, components, views). Contracts are split by capability, and each backend is its own `<backend>_<feature>_adapter` package that the feature package never imports.
+- `domain/` (entities, contracts), `data/` (storage, I/O) and `ui/` (stores, controllers, components, views). Contracts are split by capability, and each backend is its own `feature_<feature>_<backend>` package (`feature_auth_firebase`, `feature_auth_sandbox`) that the feature package never imports. Everything about one feature starts with its name, so its packages sit together in `packages/`.
 - They have no l10n and no router: texts and a navigator arrive through parameters. This app's strings live in `app_l10n`, and `lib/src/ui/auth/` and `lib/src/ui/settings/` are the reference integrations.
 - They may only use `Result` and `Failure` from `error_handler_with_result`: `../vaibe_roles` still has its own copy, with nothing else in it.
 - After changing a package's API, name it in its `CHANGELOG.md` and run `flutter analyze` in the projects that use it. `feature_settings` and `feature_settings_components`: `../project_tracker` and `../app_template`. `feature_git` and `feature_git_components`: `../project_tracker`. `feature_auth`: `../vaibe_piano`; planned: `../gestao_salao`, `../vaibe_roles`.

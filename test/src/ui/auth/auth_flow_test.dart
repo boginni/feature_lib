@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_l10n/app_l10n.dart';
 import 'package:app_template/src/domain/environment_settings.dart';
 import 'package:app_template/src/domain/repositories/device_runtime_repository.dart';
@@ -6,15 +8,16 @@ import 'package:app_template/src/ui/app/app_dependencies.dart';
 import 'package:app_template/src/ui/app/app_routes.dart';
 import 'package:app_template/src/ui/app/controllers/app_controller.dart';
 import 'package:app_template/src/ui/app/extensions/theme_data_extensions.dart';
-import 'package:app_template/src/ui/auth/sandbox/app_sandbox_inbox_widget.dart';
+import 'package:app_template/src/ui/auth/routes/auth_action_route.dart';
 import 'package:app_template/src/ui/shell/shell_page.dart';
+import 'package:custom_go_router/custom_go_router.dart';
 import 'package:error_handler_with_result/error_handler_with_result.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
+import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
 
 class _MockDeviceRuntimeRepository extends Mock
     implements DeviceRuntimeRepository {}
@@ -22,15 +25,15 @@ class _MockDeviceRuntimeRepository extends Mock
 class _MockShortenUrlRepository extends Mock implements ShortenUrlRepository {}
 
 void main() {
-  late SandboxInboxController inbox;
+  late List<SandboxMessageEntity> messages;
   late SandboxAuthDatasource backend;
   late AuthAdapter adapter;
 
   setUp(() {
-    inbox = SandboxInboxController(store: SandboxInboxStore());
+    messages = [];
     backend = SandboxAuthDatasource(
       SandboxAccountsDatasource(InMemoryAuthSessionDatasource()),
-      onMessageSent: inbox.receive,
+      onMessageSent: messages.add,
       store: SandboxAuthStore(),
     );
     adapter = createSandboxAuthAdapter(
@@ -83,17 +86,28 @@ void main() {
           usesCustomFont: false,
         ),
         routerConfig: appRoutes.routes,
-        builder: (context, child) => AppSandboxInboxWidget(
-          controller: inbox,
-          router: appRoutes.routes,
-          child: child!,
-        ),
       ),
     );
     await tester.pumpAndSettle();
   }
 
   Finder field(String label) => find.widgetWithText(TextField, label);
+
+  Future<void> openLastEmailedLink(WidgetTester tester) async {
+    final message = messages.last;
+    final AppRoute link = AuthActionRoute(
+      isEmailVerification:
+          message.kind == SandboxMessageKindEnum.emailVerification,
+      code: message.code,
+    );
+
+    unawaited(
+      AppDependencies.get<AppController>().appRoutes.routes.push(
+        link.toPath(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
   Future<void> tapText(WidgetTester tester, String text) async {
     final target = find.text(text).last;
@@ -122,8 +136,7 @@ void main() {
       await tapText(tester, 'I verified my email');
       expect(find.text('Email not verified yet'), findsOneWidget);
 
-      await tapText(tester, 'Sandbox inbox');
-      await tapText(tester, 'Verify your email');
+      await openLastEmailedLink(tester);
       expect(find.text('Your email is verified'), findsOneWidget);
 
       await tapText(tester, 'Continue');
@@ -224,8 +237,7 @@ void main() {
       await tapText(tester, 'Send link');
       expect(find.text('Check your email'), findsOneWidget);
 
-      await tapText(tester, 'Sandbox inbox');
-      await tapText(tester, 'Create a new password');
+      await openLastEmailedLink(tester);
       await tester.enterText(field('New password'), 'secret2');
       await tester.enterText(field('Confirm password'), 'secret2');
       await tapText(tester, 'Save new password');

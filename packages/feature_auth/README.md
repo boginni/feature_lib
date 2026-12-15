@@ -25,13 +25,13 @@ An `AuthAdapter` is a bundle of small contracts. Only `session` is required, and
 | `oneTimeCode` | `OneTimeCodeAuthRepository` |
 | `provider` | `ProviderAuthRepository` |
 
-`firebase_auth_adapter`, `custom_auth_adapter` (your own server) and `sandbox_auth_adapter` (offline, for testing) build the bundle. To change one piece, swap it:
+`feature_auth_firebase`, `feature_auth_custom` (your own server) and `feature_auth_sandbox` (offline, for testing) build the bundle. To change one piece, swap it:
 
 ```dart
 final auth = firebaseAuth.copyWith(passwordRecovery: MyPasswordRecovery());
 ```
 
-A swapped piece that signs someone in must save into the same session; see `OneTimeCodeDatasource` in `firebase_auth_adapter` for codes from your own server.
+A swapped piece that signs someone in must save into the same session; see `OneTimeCodeDatasource` in `feature_auth_firebase` for codes from your own server.
 
 ## Using it in a project
 
@@ -39,8 +39,8 @@ A swapped piece that signs someone in must save into the same session; see `OneT
 dependencies:
   feature_auth:
     path: ../feature_lib/packages/feature_auth
-  firebase_auth_adapter:
-    path: ../feature_lib/packages/firebase_auth_adapter
+  feature_auth_firebase:
+    path: ../feature_lib/packages/feature_auth_firebase
 ```
 
 1. Register one `AuthAdapter` as a **singleton**: the session's stream and token refresh live in it.

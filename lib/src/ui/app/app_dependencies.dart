@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:feature_auth/feature_auth.dart';
 import 'package:feature_settings/feature_settings.dart';
-import 'package:firebase_auth_adapter/firebase_auth_adapter.dart';
+import 'package:feature_auth_firebase/feature_auth_firebase.dart';
 import 'package:get_it/get_it.dart';
-import 'package:sandbox_auth_adapter/sandbox_auth_adapter.dart';
+import 'package:feature_auth_sandbox/feature_auth_sandbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/environment_settings.dart';
@@ -70,18 +70,14 @@ class AppDependencies {
       () => Settings(i.get(), plugins: const [AppearanceSettings()]),
     );
 
-    i.registerLazySingleton(
-      () => SandboxInboxController(store: SandboxInboxStore()),
-    );
-
     i.registerLazySingleton<AuthAdapter>(
       environment.usesSandboxAuth
-          ? () => _createSandboxAuth(i)
+          ? _createSandboxAuth
           : () => _createFirebaseAuth(environment),
     );
   }
 
-  static AuthAdapter _createSandboxAuth(GetIt i) {
+  static AuthAdapter _createSandboxAuth() {
     final preferences = SharedPreferencesAsync();
 
     return createSandboxAuthAdapter(
@@ -96,7 +92,7 @@ class AppDependencies {
             storageKey: 'sandbox_auth_accounts',
           ),
         ),
-        onMessageSent: i.get<SandboxInboxController>().receive,
+        verifiesEmailOnSignUp: true,
         responseDelay: const Duration(milliseconds: 500),
         store: SandboxAuthStore(),
       ),
