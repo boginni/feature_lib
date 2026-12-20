@@ -40,7 +40,11 @@ class FlutterFireProviderAuthRepository implements ProviderAuthRepository {
         );
       }
 
-      if (!providersSignedInByFirebase.contains(provider)) {
+      final isSignedInByFirebase = providersSignedInByFirebase.contains(
+        provider,
+      );
+
+      if (isSignedInByFirebase == false) {
         throw AuthFailure(
           AuthFailureReasonEnum.methodNotEnabled,
           StackTrace.current,

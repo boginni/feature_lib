@@ -21,7 +21,7 @@ class WebViewPageBuilderFormat {
   }
 
   Widget Function(BuildContext context, Uri uri)? builderOrNull() {
-    if (!canShowWebPages) {
+    if (canShowWebPages == false) {
       return null;
     }
 

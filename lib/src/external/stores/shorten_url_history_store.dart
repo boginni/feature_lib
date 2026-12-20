@@ -2,27 +2,13 @@ import '../../domain/dto/entities/shortened_url_entity.dart';
 import '../../domain/dto/params/shorten_url_params_entity.dart';
 
 class ShortenUrlHistoryStore {
-  final shortenedUrlCache = <ShortenedUrlEntity>[];
+  final shortenedUrls = <ShortenedUrlEntity>[];
 
-  Future<List<ShortenedUrlEntity>> getHistory(
-    GetShortenedUrlHistoryParamsEntity params,
-  ) async {
-    if (shortenedUrlCache.length < params.limit) {
-      return shortenedUrlCache;
+  List<ShortenedUrlEntity> latest(GetShortenedUrlHistoryParamsEntity params) {
+    if (shortenedUrls.length < params.limit) {
+      return shortenedUrls;
     }
 
-    return shortenedUrlCache.sublist(0, params.limit);
-  }
-
-  Future<void> save(
-    ShortenedUrlEntity entity,
-  ) async {
-    shortenedUrlCache.insert(0, entity);
-  }
-
-  Future<void> remove(
-    ShortenedUrlEntity entity,
-  ) async {
-    shortenedUrlCache.remove(entity);
+    return shortenedUrls.sublist(0, params.limit);
   }
 }

@@ -39,6 +39,7 @@ class SignInAlternativesComponent extends StatelessWidget {
             icon: settings.providerIconBuilder?.call(context, provider),
             label: Text(texts.continueWithProvider(provider.brandName)),
           ),
+
         if (canUseOneTimeCode)
           OutlinedButton.icon(
             onPressed: isSubmitting ? null : onOneTimeCode,

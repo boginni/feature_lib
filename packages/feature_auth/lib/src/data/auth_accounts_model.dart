@@ -38,11 +38,11 @@ class AuthAccountsModel {
         .where((account) => account.id.isNotEmpty)
         .toList();
     final activeAccountId = _toText(json['activeAccountId']);
-    final hasActiveAccount = accounts.any(
-      (account) => account.id == activeAccountId,
+    final isActiveAccountMissing = accounts.every(
+      (account) => account.id != activeAccountId,
     );
 
-    if (!hasActiveAccount) {
+    if (isActiveAccountMissing) {
       return null;
     }
 
@@ -51,7 +51,8 @@ class AuthAccountsModel {
     );
   }
 
-  static String _toText(Object? value) => value is String ? value : '';
+  static String _toText(Object? jsonField) =>
+      jsonField is String ? jsonField : '';
 
   static Result<Object?> _decodeJson(String source) {
     try {

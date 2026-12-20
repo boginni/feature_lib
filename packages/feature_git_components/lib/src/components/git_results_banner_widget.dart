@@ -40,6 +40,7 @@ class GitResultsBannerWidget extends StatelessWidget {
                       results.length,
                     ),
                   ),
+
                   for (final failure in failures)
                     SelectableText(
                       '${failure.repository.name}: ${failure.output}',

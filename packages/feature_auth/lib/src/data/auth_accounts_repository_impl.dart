@@ -69,7 +69,7 @@ class AuthAccountsRepositoryImpl implements AuthAccountsRepository {
 
     final accounts = loadResult.success;
 
-    if (!accounts.activeAccount.hasUser) {
+    if (accounts.activeAccount.hasUser == false) {
       return Result.success(accounts);
     }
 
@@ -97,11 +97,11 @@ class AuthAccountsRepositoryImpl implements AuthAccountsRepository {
     }
 
     final accounts = loadResult.success;
-    final hasAccount = accounts.accounts.any(
-      (account) => account.id == accountId,
+    final isUnknownAccount = accounts.accounts.every(
+      (account) => account.id != accountId,
     );
 
-    if (!hasAccount) {
+    if (isUnknownAccount) {
       return Result.success(accounts);
     }
 

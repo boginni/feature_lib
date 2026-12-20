@@ -35,6 +35,7 @@ class SignInFormComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     const passwordError = AuthFieldErrorEnum.passwordCannotBeEmpty;
     final isSubmitting = store.submission.isSubmitting;
+    final onRememberChanged = this.onRememberChanged;
 
     return AutofillGroup(
       child: Column(
@@ -61,7 +62,7 @@ class SignInFormComponent extends StatelessWidget {
           ),
           Row(
             children: [
-              if (onRememberChanged case final onRememberChanged?)
+              if (onRememberChanged != null)
                 Expanded(
                   child: CheckboxListTile(
                     value: store.isRemembering,

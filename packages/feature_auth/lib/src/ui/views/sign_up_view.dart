@@ -105,7 +105,7 @@ class _SignUpViewState extends State<SignUpView> {
                   isSubmitting: isSubmitting,
                   onPressed: onSubmit,
                 ),
-                if (!controller.isUpgradingGuest) ...[
+                if (controller.isUpgradingGuest == false) ...[
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: isSubmitting

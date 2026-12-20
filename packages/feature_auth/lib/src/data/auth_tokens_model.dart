@@ -19,9 +19,9 @@ class AuthTokensModel {
 
     final id = _toText(json['id']);
     final refreshToken = _toText(json['refreshToken']);
-    final isUsable = id.isNotEmpty && refreshToken.isNotEmpty;
+    final isMissingPart = id.isEmpty || refreshToken.isEmpty;
 
-    if (!isUsable) {
+    if (isMissingPart) {
       return null;
     }
 
@@ -44,7 +44,8 @@ class AuthTokensModel {
     );
   }
 
-  static String _toText(Object? value) => value is String ? value : '';
+  static String _toText(Object? jsonField) =>
+      jsonField is String ? jsonField : '';
 
   static Result<Object?> _decodeJson(String source) {
     try {

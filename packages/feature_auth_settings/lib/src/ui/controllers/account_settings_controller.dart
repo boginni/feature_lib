@@ -82,7 +82,7 @@ class AccountSettingsController {
   Future<bool> changeDisplayName() async {
     final isFormValid = store.nameFormKey.currentState?.validate() ?? false;
 
-    if (!isFormValid) {
+    if (isFormValid == false) {
       return false;
     }
 

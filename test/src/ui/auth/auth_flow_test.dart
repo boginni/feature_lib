@@ -99,7 +99,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData.light().withAppTheme(
-          usesCustomFont: false,
+          shouldUseCustomFont: false,
         ),
         routerConfig: appRoutes.routes,
       ),

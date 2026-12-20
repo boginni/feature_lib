@@ -22,7 +22,7 @@ class RememberableAuthSessionDatasource
 
     final session = _session;
 
-    if (!isRemembering) {
+    if (isRemembering == false) {
       await persistent.delete();
     } else if (session != null) {
       await persistent.write(session);

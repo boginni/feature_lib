@@ -47,7 +47,7 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     final isSubmitting = submission.isSubmitting;
     final onChangePasswordInApp = this.onChangePasswordInApp;
-    final showsPasswordResetLink =
+    final shouldShowPasswordResetLink =
         onChangePasswordInApp == null && onChangePassword != null;
 
     return Column(
@@ -81,7 +81,7 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
                 texts: texts,
                 onTap: isSubmitting ? null : onChangePasswordInApp,
               ),
-            if (showsPasswordResetLink)
+            if (shouldShowPasswordResetLink)
               AccountChangePasswordTile(
                 texts: texts,
                 email: user.email,

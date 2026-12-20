@@ -88,7 +88,7 @@ Future<FirebaseApp?> initializeFirebaseApp(
       platform ??
       FirebaseSdkPlatformFormat(platform: defaultTargetPlatform, isWeb: kIsWeb);
 
-  if (!platformFormat.runsFirebaseSdk) {
+  if (platformFormat.runsFirebaseSdk == false) {
     return null;
   }
 

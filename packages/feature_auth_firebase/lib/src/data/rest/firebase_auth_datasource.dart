@@ -279,7 +279,7 @@ class FirebaseAuthDatasource {
 
   String _readId(Map<String, dynamic> json) => _toText(json['localId']);
 
-  String _toText(Object? value) => value is String ? value : '';
+  String _toText(Object? jsonField) => jsonField is String ? jsonField : '';
 
   Future<Map<String, dynamic>> _postToIdentity(
     String method,
@@ -323,16 +323,16 @@ class FirebaseAuthDatasource {
       );
     }
 
-    final data = response.data;
+    final responseBody = response.data;
     final status = response.statusCode ?? 0;
     final isSuccessful = status >= 200 && status < 300;
 
-    if (isSuccessful && data is Map<String, dynamic>) {
-      return data;
+    if (isSuccessful && responseBody is Map<String, dynamic>) {
+      return responseBody;
     }
 
     final answer = settings.isDebugMode
-        ? '\nPOST $url -> HTTP $status\n$data'
+        ? '\nPOST $url -> HTTP $status\n$responseBody'
         : '';
 
     if (status >= 500) {
@@ -343,7 +343,7 @@ class FirebaseAuthDatasource {
       );
     }
 
-    final error = data is Map ? data['error'] : null;
+    final error = responseBody is Map ? responseBody['error'] : null;
     final message = error is Map ? _toText(error['message']) : '';
 
     throw _failureFrom(message.isEmpty ? 'HTTP $status' : message, answer);

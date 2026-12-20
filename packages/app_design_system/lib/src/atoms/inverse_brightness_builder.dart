@@ -20,10 +20,8 @@ class InverseBrightnessBuilder extends StatelessWidget {
     final registry = ThemeRegistryWidget.of(context);
 
     final isLight = currentBrightness == Brightness.light;
-
-    final invertedTheme = reverseBrightness
-        ? (isLight ? registry.darkTheme : registry.lightTheme)
-        : theme;
+    final oppositeTheme = isLight ? registry.darkTheme : registry.lightTheme;
+    final invertedTheme = reverseBrightness ? oppositeTheme : theme;
 
     return Theme(
       data: invertedTheme,

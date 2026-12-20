@@ -39,9 +39,9 @@ class RepositoryChangesCard extends StatelessWidget {
               [repository.name, ?changes.workingTree?.branch].join(' · '),
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            if (!changes.isGitRepository)
+            if (changes.isGitRepository == false)
               Text(texts.notAGitRepository)
-            else if (!changes.hasChanges)
+            else if (changes.hasChanges == false)
               Text(texts.nothingToCommit)
             else ...[
               TextField(
@@ -52,6 +52,7 @@ class RepositoryChangesCard extends StatelessWidget {
                   helperText: texts.leaveEmptyToSkipThisRepository,
                 ),
               ),
+
               for (final diff in changes.allFiles)
                 FileDiffTile(
                   diff: diff,

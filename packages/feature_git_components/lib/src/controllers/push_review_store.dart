@@ -49,14 +49,16 @@ class PushReviewStore extends ChangeNotifier
   }
 
   List<UnpushedCommitsEntity> get repositoriesToPush => switch (_state) {
-    PushReviewStoreSuccessState(:final repositories) => [
-      for (final unpushed in repositories)
-        if (unpushed.canPush &&
-            !_skippedPaths.contains(unpushed.repository.path))
-          unpushed,
-    ],
+    PushReviewStoreSuccessState(:final repositories) =>
+      repositories.where(_isToPush).toList(),
     _ => const [],
   };
+
+  bool _isToPush(UnpushedCommitsEntity unpushed) {
+    final isSkipped = _skippedPaths.contains(unpushed.repository.path);
+
+    return unpushed.canPush && isSkipped == false;
+  }
 
   @override
   PushReviewStoreState get value => _state;

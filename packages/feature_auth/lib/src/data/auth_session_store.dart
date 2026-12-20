@@ -73,9 +73,9 @@ class AuthSessionStore implements AuthSessionRepository {
       listener.onCancel = subscription.cancel;
 
       final storedResult = await currentUser();
-      final canSendStoredUser = !hasNewerUser && !listener.isClosed;
+      final shouldSkipStoredUser = hasNewerUser || listener.isClosed;
 
-      if (!canSendStoredUser) {
+      if (shouldSkipStoredUser) {
         return;
       }
 
@@ -152,8 +152,9 @@ class AuthSessionStore implements AuthSessionRepository {
 
     try {
       final user = await tokensDatasource.fetchUser(tokens);
+      final isStillStored = await _isStillStored(tokens);
 
-      if (!await _isStillStored(tokens)) {
+      if (isStillStored == false) {
         return (await _readTokens())?.user;
       }
 
@@ -174,8 +175,9 @@ class AuthSessionStore implements AuthSessionRepository {
   Future<AuthTokensEntity?> _refreshAndStore(AuthTokensEntity tokens) async {
     try {
       final refreshed = await tokensDatasource.refresh(tokens);
+      final isStillStored = await _isStillStored(tokens);
 
-      if (!await _isStillStored(tokens)) {
+      if (isStillStored == false) {
         return await _readTokens();
       }
 
@@ -201,7 +203,7 @@ class AuthSessionStore implements AuthSessionRepository {
     AuthFailure failure,
     AuthTokensEntity tokens,
   ) async {
-    if (!failure.endsSession) {
+    if (failure.endsSession == false) {
       failure.throwError();
     }
 

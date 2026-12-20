@@ -10,8 +10,8 @@ class DeviceRuntimeDatasource {
   }
 
   Future<String?> getClipboardData() async {
-    final data = await Clipboard.getData('text/plain');
+    final clipboardData = await Clipboard.getData('text/plain');
 
-    return data?.text;
+    return clipboardData?.text;
   }
 }

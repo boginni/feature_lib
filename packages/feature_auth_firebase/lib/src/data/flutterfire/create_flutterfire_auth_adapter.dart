@@ -82,7 +82,7 @@ OneTimeCodeAuthRepository? createFlutterFireOneTimeCode(
   final canSendPhoneCodes =
       signsInWithPhoneCodes && platform.runsMobileFeatures;
 
-  if (!canSendPhoneCodes) {
+  if (canSendPhoneCodes == false) {
     return null;
   }
 

@@ -13,15 +13,20 @@ class AuthFieldsFormat {
       phoneNumber.replaceAll(_phoneSeparators, '');
 
   Set<AuthFieldErrorEnum> validateEmail(String email) {
+    final isEmailMalformed = !_emailPattern.hasMatch(email);
+
     return {
-      if (!_emailPattern.hasMatch(email)) AuthFieldErrorEnum.invalidEmail,
+      if (isEmailMalformed) AuthFieldErrorEnum.invalidEmail,
     };
   }
 
   Set<AuthFieldErrorEnum> validatePhoneNumber(String phoneNumber) {
+    final isPhoneNumberMalformed = !_internationalPhonePattern.hasMatch(
+      phoneNumber,
+    );
+
     return {
-      if (!_internationalPhonePattern.hasMatch(phoneNumber))
-        AuthFieldErrorEnum.invalidPhoneNumber,
+      if (isPhoneNumberMalformed) AuthFieldErrorEnum.invalidPhoneNumber,
     };
   }
 

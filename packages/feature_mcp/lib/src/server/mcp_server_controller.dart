@@ -117,7 +117,7 @@ class McpServerController {
     try {
       toolResult = await tool.answer(arguments);
     } on McpToolException catch (toolError) {
-      return _recorded(
+      return _recordedToolCall(
         toolName,
         arguments,
         McpToolResultEntity.error(toolError.message),
@@ -125,17 +125,17 @@ class McpServerController {
     } catch (unexpectedError, stackTrace) {
       stdio.writeLog('$toolName failed: $unexpectedError\n$stackTrace');
 
-      return _recorded(
+      return _recordedToolCall(
         toolName,
         arguments,
         McpToolResultEntity.error('$toolName failed: $unexpectedError'),
       );
     }
 
-    return _recorded(toolName, arguments, toolResult);
+    return _recordedToolCall(toolName, arguments, toolResult);
   }
 
-  Future<McpToolResultEntity> _recorded(
+  Future<McpToolResultEntity> _recordedToolCall(
     String toolName,
     Map<String, Object?> arguments,
     McpToolResultEntity toolResult,

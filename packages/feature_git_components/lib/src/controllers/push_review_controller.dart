@@ -42,7 +42,9 @@ class PushReviewController {
   void toggleRepository(GitRepositoryEntity repository) {
     final skippedPaths = {...store.skippedPaths};
 
-    if (!skippedPaths.remove(repository.path)) {
+    final wasSkipped = skippedPaths.remove(repository.path);
+
+    if (wasSkipped == false) {
       skippedPaths.add(repository.path);
     }
 

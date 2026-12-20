@@ -58,12 +58,12 @@ class FlutterFirePhoneDatasource {
       verificationCompleted: (_) {},
       codeAutoRetrievalTimeout: (_) {},
       codeSent: (verificationId, _) {
-        if (!verificationIdCompleter.isCompleted) {
+        if (verificationIdCompleter.isCompleted == false) {
           verificationIdCompleter.complete(verificationId);
         }
       },
       verificationFailed: (exception) {
-        if (!verificationIdCompleter.isCompleted) {
+        if (verificationIdCompleter.isCompleted == false) {
           verificationIdCompleter.completeError(
             failureFormat.toAuthFailure(exception, StackTrace.current),
           );

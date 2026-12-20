@@ -13,7 +13,9 @@ class GitDatasource {
 
   Future<WorkingTreeEntity?> workingTree(String repositoryPath) async {
     // ignore: avoid_slow_async_io
-    if (!(await Directory(repositoryPath).exists())) {
+    final doesRepositoryExist = await Directory(repositoryPath).exists();
+
+    if (doesRepositoryExist == false) {
       return null;
     }
 
@@ -63,10 +65,11 @@ class GitDatasource {
   /// remote when there is none by that name.
   Future<String?> defaultRemote(String repositoryPath) async {
     final output = await _runGit(repositoryPath, ['remote']);
-    final remotes = [
-      for (final line in output.split('\n'))
-        if (line.trim().isNotEmpty) line.trim(),
-    ];
+    final remotes = output
+        .split('\n')
+        .map((line) => line.trim())
+        .where((remote) => remote.isNotEmpty)
+        .toList();
 
     return remotes.contains('origin') ? 'origin' : remotes.firstOrNull;
   }

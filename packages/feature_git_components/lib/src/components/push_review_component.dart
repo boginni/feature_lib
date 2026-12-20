@@ -51,6 +51,7 @@ class PushReviewComponent extends StatelessWidget {
                   children: [
                     for (final result in store.results)
                       GitActionResultTile(result: result),
+
                     for (final unpushed in repositories)
                       UnpushedCommitsCard(
                         unpushed: unpushed,

@@ -45,7 +45,7 @@ class FlutterFireAuthDatasource {
       final isAccountGone =
           exception.code == 'user-not-found' || failure.endsSession;
 
-      if (!isAccountGone) {
+      if (isAccountGone == false) {
         throw failure;
       }
 

@@ -29,12 +29,13 @@ abstract class McpToolController {
 
   /// A required text argument, trimmed; a missing or empty one throws [McpToolException].
   String requiredText(Map<String, Object?> arguments, String argumentName) {
-    final value = arguments[argumentName];
+    final argument = arguments[argumentName];
+    final text = argument is String ? argument.trim() : '';
 
-    if (value is! String || value.trim().isEmpty) {
+    if (text.isEmpty) {
       throw McpToolException('"$argumentName" is required and must be text.');
     }
 
-    return value.trim();
+    return text;
   }
 }

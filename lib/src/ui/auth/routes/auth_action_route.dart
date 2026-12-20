@@ -4,7 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'email_verification_route.dart';
 import 'password_reset_route.dart';
 
-/// Firebase sends every emailed link to one address, told apart by `mode`.
+/// The [AppRouteConfig] of every link Firebase emails.
+///
+/// QUIRK: Firebase sends all its emailed links to one address, so
+/// [emailVerificationMode] and [passwordResetMode] tell them apart.
 class AuthActionRouteConfig extends AppRouteConfig {
   static const basePath = 'auth-action';
   static const emailVerificationMode = 'verifyEmail';

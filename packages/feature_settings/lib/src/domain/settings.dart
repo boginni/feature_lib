@@ -33,19 +33,19 @@ class Settings {
 
   T get<T>(SettingEntity<T> setting) {
     final declared = _declaredAs(setting);
-    final value = _values.getValue(declared.storageKey);
+    final storedValue = _values.getValue(declared.storageKey);
 
-    if (value == null) {
+    if (storedValue == null) {
       return declared.defaultValue;
     }
 
-    return declared.decode(value) ?? declared.defaultValue;
+    return declared.decode(storedValue) ?? declared.defaultValue;
   }
 
   /// Seen at once everywhere; saved once nothing has changed for a while.
-  void set<T>(SettingEntity<T> setting, T value) {
+  void set<T>(SettingEntity<T> setting, T newValue) {
     final declared = _declaredAs(setting);
-    final encoded = declared.encode(value);
+    final encoded = declared.encode(newValue);
 
     if (encoded == _values.getValue(declared.storageKey)) {
       return;
@@ -71,11 +71,11 @@ class Settings {
     listener.add(shownValue);
 
     final subscription = _changes.stream.listen((_) {
-      final value = get(setting);
+      final currentValue = get(setting);
 
-      if (value != shownValue) {
-        shownValue = value;
-        listener.add(value);
+      if (currentValue != shownValue) {
+        shownValue = currentValue;
+        listener.add(currentValue);
       }
     }, onDone: listener.close);
 
@@ -98,13 +98,13 @@ class Settings {
         return;
       }
 
-      _values.startWriting();
+      _startWriting();
 
       try {
         await datasource.write(_values.writing);
-        _values.finishWriting();
+        _finishWriting();
       } catch (_) {
-        _values.cancelWriting();
+        _cancelWriting();
         rethrow;
       }
     });
@@ -119,17 +119,39 @@ class Settings {
     return flushResult;
   }
 
-  void _saveLater(String storageKey, Object? value) {
-    _values.unsaved[storageKey] = value;
+  void _startWriting() {
+    _values.writing = _values.unsaved;
+    _values.unsaved = {};
+  }
+
+  void _finishWriting() {
+    final writtenValues = {..._values.saved, ..._values.writing};
+
+    _values.saved = {
+      for (final setting in writtenValues.entries) setting.key: ?setting.value,
+    };
+
+    _values.writing = const {};
+  }
+
+  /// Keeps what failed to save for the next change; a newer value wins.
+  void _cancelWriting() {
+    _values.unsaved = {..._values.writing, ..._values.unsaved};
+    _values.writing = const {};
+  }
+
+  void _saveLater(String storageKey, Object? encodedValue) {
+    _values.unsaved[storageKey] = encodedValue;
     _values.saveTimer?.cancel();
     _values.saveTimer = Timer(saveDelay, () => unawaited(flush()));
     _changes.add(null);
   }
 
   SettingEntity<T> _declaredAs<T>(SettingEntity<T> setting) {
+    final declaredSettings = plugins.expand((plugin) => plugin.settings);
     final declaredByKey = _values.declaredByKey ??= {
-      for (final plugin in plugins)
-        for (final setting in plugin.settings) setting.key: setting,
+      for (final declaredSetting in declaredSettings)
+        declaredSetting.key: declaredSetting,
     };
 
     final declared = declaredByKey[setting.key];
@@ -181,7 +203,7 @@ class Settings {
       _values.failure = result.failure;
       _notifyChange();
 
-      if (!_failures.isClosed) {
+      if (_failures.isClosed == false) {
         _failures.add(result.failure);
       }
 
@@ -190,7 +212,7 @@ class Settings {
   }
 
   void _notifyChange() {
-    if (!_changes.isClosed) {
+    if (_changes.isClosed == false) {
       _changes.add(null);
     }
   }

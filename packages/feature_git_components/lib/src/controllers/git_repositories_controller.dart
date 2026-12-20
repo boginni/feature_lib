@@ -54,7 +54,9 @@ class GitRepositoriesController {
   void toggleRepository(GitRepositoryEntity repository) {
     final selectedPaths = {...store.selectedPaths};
 
-    if (!selectedPaths.remove(repository.path)) {
+    final wasSelected = selectedPaths.remove(repository.path);
+
+    if (wasSelected == false) {
       selectedPaths.add(repository.path);
     }
 

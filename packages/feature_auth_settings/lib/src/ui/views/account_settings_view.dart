@@ -45,15 +45,17 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
   Future<void> onChangePassword(AuthUserEntity user) async {
     final wasEmailSent = await controller.sendPasswordResetEmail(user.email);
 
-    if (!mounted || !wasEmailSent) {
+    if (!mounted) {
       return;
     }
 
-    final authTexts = widget.authSettings.textsOf(context);
+    if (wasEmailSent) {
+      final authTexts = widget.authSettings.textsOf(context);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(authTexts.emailSent)),
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(authTexts.emailSent)),
+      );
+    }
   }
 
   Future<void> onChangeDisplayName(AuthUserEntity user) async {
@@ -102,7 +104,7 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
   Future<void> onSignOut(AuthUserEntity user) async {
     final isConfirmed = !user.isGuest || await _confirmGuestSignOut();
 
-    if (!isConfirmed) {
+    if (isConfirmed == false) {
       return;
     }
 
@@ -145,10 +147,10 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
       listenable: Listenable.merge([store, store.submission]),
       builder: (context, child) {
         final state = store.state;
-        final showsLegal =
-            legal != null &&
-            (state is AccountSettingsStoreEmptyState ||
-                state is AccountSettingsStoreSuccessState);
+        final isLoaded =
+            state is AccountSettingsStoreEmptyState ||
+            state is AccountSettingsStoreSuccessState;
+        final shouldHideLegal = legal == null || isLoaded == false;
         final stateComponent = switch (state) {
           AccountSettingsStoreInitialState() => const SizedBox.shrink(),
           AccountSettingsStoreLoadingState() =>
@@ -193,7 +195,7 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
             ),
         };
 
-        if (!showsLegal) {
+        if (shouldHideLegal) {
           return stateComponent;
         }
 

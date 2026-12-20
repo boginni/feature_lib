@@ -11,7 +11,7 @@ class GitDiffFormat {
     String? path;
     var kind = FileChangeKindEnum.modified;
     var lines = <DiffLineEntity>[];
-    var inHunks = false;
+    var isInHunks = false;
 
     void flush() {
       if (path case final path?) {
@@ -27,37 +27,43 @@ class GitDiffFormat {
         path = match?.group(2) ?? line.substring(11);
         kind = FileChangeKindEnum.modified;
         lines = [];
-        inHunks = false;
-      } else if (!inHunks && line.startsWith('new file mode')) {
-        kind = FileChangeKindEnum.added;
-      } else if (!inHunks && line.startsWith('deleted file mode')) {
-        kind = FileChangeKindEnum.deleted;
+        isInHunks = false;
       } else if (line.startsWith('@@')) {
-        inHunks = true;
+        isInHunks = true;
         lines.add(DiffLineEntity(kind: DiffLineKindEnum.hunk, text: line));
-      } else if (inHunks && line.startsWith('+')) {
-        lines.add(
-          DiffLineEntity(kind: DiffLineKindEnum.added, text: line.substring(1)),
-        );
-      } else if (inHunks && line.startsWith('-')) {
-        lines.add(
-          DiffLineEntity(
-            kind: DiffLineKindEnum.removed,
-            text: line.substring(1),
-          ),
-        );
-      } else if (inHunks && line.startsWith(' ')) {
-        lines.add(
-          DiffLineEntity(
-            kind: DiffLineKindEnum.context,
-            text: line.substring(1),
-          ),
-        );
+      } else if (isInHunks) {
+        final hunkLineKind = _hunkLineKindOf(line);
+
+        if (hunkLineKind != null) {
+          lines.add(
+            DiffLineEntity(kind: hunkLineKind, text: line.substring(1)),
+          );
+        }
+      } else if (line.startsWith('new file mode')) {
+        kind = FileChangeKindEnum.added;
+      } else if (line.startsWith('deleted file mode')) {
+        kind = FileChangeKindEnum.deleted;
       }
     }
 
     flush();
 
     return files;
+  }
+
+  DiffLineKindEnum? _hunkLineKindOf(String line) {
+    if (line.startsWith('+')) {
+      return DiffLineKindEnum.added;
+    }
+
+    if (line.startsWith('-')) {
+      return DiffLineKindEnum.removed;
+    }
+
+    if (line.startsWith(' ')) {
+      return DiffLineKindEnum.context;
+    }
+
+    return null;
   }
 }

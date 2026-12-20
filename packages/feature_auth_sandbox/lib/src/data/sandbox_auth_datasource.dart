@@ -59,12 +59,12 @@ class SandboxAuthDatasource
   Future<AuthTokensEntity> signIn(String email, String password) async {
     await _simulateResponse();
     final account = await accounts.withEmail(email);
-    final isPasswordCorrect =
-        account != null &&
-        account.password.isNotEmpty &&
-        account.password == password;
+    final isPasswordWrong =
+        account == null ||
+        account.password.isEmpty ||
+        account.password != password;
 
-    if (!isPasswordCorrect) {
+    if (isPasswordWrong) {
       throw _createFailure(AuthFailureReasonEnum.invalidCredentials);
     }
 
@@ -260,7 +260,7 @@ class SandboxAuthDatasource
     final isCurrentPasswordCorrect =
         account.password.isNotEmpty && account.password == currentPassword;
 
-    if (!isCurrentPasswordCorrect) {
+    if (isCurrentPasswordCorrect == false) {
       throw _createFailure(AuthFailureReasonEnum.invalidCredentials);
     }
 

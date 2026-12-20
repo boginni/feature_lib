@@ -15,21 +15,23 @@ class WorkingTreeFormat {
     var header = '';
 
     while (entries.moveNext()) {
-      final entry = entries.current;
+      final porcelainEntry = entries.current;
 
-      if (entry.startsWith('## ')) {
-        header = entry.substring(3);
-      } else if (entry.length > 3) {
-        final status = entry.substring(0, 2);
+      if (porcelainEntry.startsWith('## ')) {
+        header = porcelainEntry.substring(3);
+      } else if (porcelainEntry.length > 3) {
+        final status = porcelainEntry.substring(0, 2);
 
         files.add(
           WorkingTreeFileEntity(
-            path: entry.substring(3),
+            path: porcelainEntry.substring(3),
             status: status.trim(),
           ),
         );
 
-        if (status.contains('R') || status.contains('C')) {
+        final isRenameOrCopy = status.contains('R') || status.contains('C');
+
+        if (isRenameOrCopy) {
           entries.moveNext();
         }
       }

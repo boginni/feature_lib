@@ -50,6 +50,7 @@ class CommitReviewComponent extends StatelessWidget {
                   children: [
                     for (final result in store.results)
                       GitActionResultTile(result: result),
+
                     for (final repositoryChanges in changes)
                       RepositoryChangesCard(
                         changes: repositoryChanges,

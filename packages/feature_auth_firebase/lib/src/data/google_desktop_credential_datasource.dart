@@ -84,7 +84,7 @@ class GoogleDesktopCredentialDatasource
       final params = request.uri.queryParameters;
       final isRedirectFromGoogle = params['state'] == state;
 
-      if (!isRedirectFromGoogle) {
+      if (isRedirectFromGoogle == false) {
         request.response.statusCode = HttpStatus.notFound;
         await request.response.close();
         continue;

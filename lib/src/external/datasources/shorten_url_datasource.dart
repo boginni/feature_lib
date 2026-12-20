@@ -25,7 +25,7 @@ class ShortenUrlDatasource {
 
     final model = ShortenedUrlModel.fromJson(response.data);
 
-    await historyStore.save(model);
+    historyStore.shortenedUrls.insert(0, model);
 
     return model;
   }
@@ -39,7 +39,7 @@ class ShortenUrlDatasource {
   Future<List<ShortenedUrlEntity>> getShortenedUrlHistory([
     GetShortenedUrlHistoryParamsEntity? params,
   ]) async {
-    return historyStore.getHistory(
+    return historyStore.latest(
       params ?? const GetShortenedUrlHistoryParamsEntity(),
     );
   }

@@ -50,8 +50,9 @@ class _EmailVerificationViewState extends State<EmailVerificationView> {
   Future<void> onCheckVerification() async {
     final isVerificationSettled = await controller.checkVerification();
     final hasFailed = store.submission.failureReason != null;
+    final isAlreadyAnswered = isVerificationSettled || hasFailed;
 
-    if (!mounted || isVerificationSettled || hasFailed) {
+    if (!mounted || isAlreadyAnswered) {
       return;
     }
 
@@ -61,21 +62,25 @@ class _EmailVerificationViewState extends State<EmailVerificationView> {
   Future<void> onResend() async {
     final wasEmailSent = await controller.resendEmail();
 
-    if (!mounted || !wasEmailSent) {
+    if (!mounted) {
       return;
     }
 
-    _showMessage(widget.settings.textsOf(context).emailSent);
+    if (wasEmailSent) {
+      _showMessage(widget.settings.textsOf(context).emailSent);
+    }
   }
 
   Future<void> onSignOut() async {
     final isSignedOut = await controller.signOut();
 
-    if (!mounted || !isSignedOut) {
+    if (!mounted) {
       return;
     }
 
-    navigator.openSignIn(context);
+    if (isSignedOut) {
+      navigator.openSignIn(context);
+    }
   }
 
   @override

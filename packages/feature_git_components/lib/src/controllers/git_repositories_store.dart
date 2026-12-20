@@ -41,10 +41,11 @@ class GitRepositoriesStore extends ChangeNotifier
   }
 
   List<GitRepositoryEntity> get selectedRepositories => switch (_state) {
-    GitRepositoriesStoreSuccessState(:final statuses) => [
-      for (final status in statuses)
-        if (_selectedPaths.contains(status.repository.path)) status.repository,
-    ],
+    GitRepositoriesStoreSuccessState(:final statuses) =>
+      statuses
+          .map((status) => status.repository)
+          .where((repository) => _selectedPaths.contains(repository.path))
+          .toList(),
     _ => const [],
   };
 

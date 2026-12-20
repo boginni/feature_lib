@@ -23,11 +23,15 @@ class RepositoryChangesEntity {
   List<FileDiffEntity> get allFiles {
     final diffPaths = {for (final diff in diffs) diff.path};
 
+    final filesWithoutDiff = (workingTree?.files ?? const []).where(
+      (file) => diffPaths.contains(file.path) == false,
+    );
+
     return [
       ...diffs,
-      for (final file in workingTree?.files ?? const [])
-        if (!diffPaths.contains(file.path))
-          FileDiffEntity(
+
+      for (final file in filesWithoutDiff)
+        FileDiffEntity(
             path: file.path,
             kind: FileChangeKindEnum.added,
             lines: const [],

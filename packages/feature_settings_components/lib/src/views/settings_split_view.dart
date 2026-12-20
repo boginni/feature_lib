@@ -44,6 +44,7 @@ class SettingsSplitView extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               children: [
                 ?header,
+
                 for (final section in sections)
                   ListTile(
                     leading: section.icon == null ? null : Icon(section.icon),

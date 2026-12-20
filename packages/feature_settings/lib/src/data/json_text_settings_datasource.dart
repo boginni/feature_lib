@@ -23,8 +23,7 @@ class JsonTextSettingsDatasource implements SettingsDatasource {
     final json = jsonDecode(text) as Map<String, dynamic>;
 
     return {
-      for (final MapEntry(:key, :value) in json.entries)
-        if (value is Object) key: value,
+      for (final setting in json.entries) setting.key: ?setting.value,
     };
   }
 

@@ -46,7 +46,9 @@ class CommitReviewController {
   void toggleFile(String filePath) {
     final expandedFiles = {...store.expandedFiles};
 
-    if (!expandedFiles.remove(filePath)) {
+    final wasExpanded = expandedFiles.remove(filePath);
+
+    if (wasExpanded == false) {
       expandedFiles.add(filePath);
     }
 
@@ -62,13 +64,15 @@ class CommitReviewController {
 
     store.isCommitting = true;
 
+    final repositoriesWithChanges = state.changes.where(
+      (changes) => changes.hasChanges,
+    );
     final result = await repository.commitAll([
-      for (final changes in state.changes)
-        if (changes.hasChanges)
-          CommitParams(
-            repository: changes.repository,
-            message: store.messageControllerOf(changes.repository).text,
-          ),
+      for (final changes in repositoriesWithChanges)
+        CommitParams(
+          repository: changes.repository,
+          message: store.messageControllerOf(changes.repository).text,
+        ),
     ]);
 
     store.isCommitting = false;

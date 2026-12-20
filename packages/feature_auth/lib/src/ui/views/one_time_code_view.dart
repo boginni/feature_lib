@@ -54,13 +54,15 @@ class _OneTimeCodeViewState extends State<OneTimeCodeView> {
   Future<void> onResend(OneTimeCodeChallengeEntity challenge) async {
     final wasCodeSent = await controller.resendCode(challenge);
 
-    if (!mounted || !wasCodeSent) {
+    if (!mounted) {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(widget.settings.textsOf(context).codeSent)),
-    );
+    if (wasCodeSent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(widget.settings.textsOf(context).codeSent)),
+      );
+    }
   }
 
   @override

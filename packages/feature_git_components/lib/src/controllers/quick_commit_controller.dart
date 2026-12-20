@@ -19,8 +19,13 @@ class QuickCommitController {
   }
 
   Future<void> commit() async {
-    if (store.isCommitting ||
-        !(store.formKey.currentState?.validate() ?? false)) {
+    if (store.isCommitting) {
+      return;
+    }
+
+    final isFormValid = store.formKey.currentState?.validate() ?? false;
+
+    if (isFormValid == false) {
       return;
     }
 

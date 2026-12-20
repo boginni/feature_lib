@@ -7,9 +7,9 @@ class AuthDestinationSettings {
   final bool requiresVerifiedEmail;
 
   AuthDestinationEnum destinationFor(AuthUserEntity user) {
-    final mustVerifyEmail = requiresVerifiedEmail && user.hasUnverifiedEmail;
+    final needsEmailVerification = requiresVerifiedEmail && user.hasUnverifiedEmail;
 
-    return mustVerifyEmail
+    return needsEmailVerification
         ? AuthDestinationEnum.emailVerification
         : AuthDestinationEnum.home;
   }

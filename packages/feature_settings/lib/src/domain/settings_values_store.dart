@@ -28,24 +28,4 @@ class SettingsValuesStore {
 
     return saved[storageKey];
   }
-
-  void startWriting() {
-    writing = unsaved;
-    unsaved = {};
-  }
-
-  void finishWriting() {
-    saved = {
-      for (final MapEntry(:key, :value) in {...saved, ...writing}.entries)
-        key: ?value,
-    };
-
-    writing = const {};
-  }
-
-  /// Kept, to be saved with the next change; a newer value wins.
-  void cancelWriting() {
-    unsaved = {...writing, ...unsaved};
-    writing = const {};
-  }
 }

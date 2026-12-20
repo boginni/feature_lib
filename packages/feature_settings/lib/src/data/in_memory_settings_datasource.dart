@@ -11,11 +11,13 @@ class InMemorySettingsDatasource implements SettingsDatasource {
 
   @override
   Future<void> write(Map<String, Object?> changes) async {
-    for (final MapEntry(:key, :value) in changes.entries) {
-      if (value == null) {
-        values.remove(key);
+    for (final change in changes.entries) {
+      final changedValue = change.value;
+
+      if (changedValue == null) {
+        values.remove(change.key);
       } else {
-        values[key] = value;
+        values[change.key] = changedValue;
       }
     }
   }

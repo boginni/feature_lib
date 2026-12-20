@@ -25,6 +25,8 @@ class UnpushedCommitsCard extends StatelessWidget {
     final workingTree = unpushed.workingTree;
     final behind = workingTree?.behind ?? 0;
     final canPush = unpushed.canPush;
+    final willPublishBranch = canPush && unpushed.publishesBranch;
+    final remoteToPublishTo = willPublishBranch ? unpushed.remoteName : null;
 
     return Card(
       child: Column(
@@ -39,20 +41,19 @@ class UnpushedCommitsCard extends StatelessWidget {
             ),
             subtitle: Text(
               [
-                if (!unpushed.isGitRepository)
+                if (unpushed.isGitRepository == false)
                   texts.notAGitRepository
                 else if (unpushed.isDetached)
                   texts.notOnABranch
-                else if (!unpushed.hasRemote)
+                else if (unpushed.hasRemote == false)
                   texts.noRemoteToPushTo
-                else if (!canPush)
+                else if (canPush == false)
                   texts.nothingToPush
                 else
                   texts.xCommitsToPush(unpushed.commitCount),
                 if (behind > 0) texts.xCommitsBehind(behind),
-                if (unpushed.remoteName case final remoteName?
-                    when canPush && unpushed.publishesBranch)
-                  texts.publishesThisBranchToX(remoteName),
+                if (remoteToPublishTo != null)
+                  texts.publishesThisBranchToX(remoteToPublishTo),
               ].join(' · '),
             ),
           ),
