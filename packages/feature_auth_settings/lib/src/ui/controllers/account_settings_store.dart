@@ -2,12 +2,40 @@ import 'dart:async';
 
 import 'package:feature_auth/feature_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 class AccountSettingsStore extends ChangeNotifier
     implements ValueListenable<AccountSettingsStoreState> {
   AccountSettingsStore();
 
   final submission = AuthSubmissionStore();
+
+  /// The name and password dialogs' own sending, so their failures show in
+  /// the dialog and not under the rows.
+  final dialogSubmission = AuthSubmissionStore();
+
+  final nameFormKey = GlobalKey<FormState>();
+  final nameController = TextEditingController();
+  final currentPasswordController = TextEditingController();
+  final newPasswordController = TextEditingController();
+  final confirmationController = TextEditingController();
+
+  Set<AuthFieldErrorEnum> _passwordFieldErrors = const {};
+  bool _isPasswordVisible = false;
+
+  Set<AuthFieldErrorEnum> get passwordFieldErrors => _passwordFieldErrors;
+
+  set passwordFieldErrors(Set<AuthFieldErrorEnum> value) {
+    _passwordFieldErrors = value;
+    notifyListeners();
+  }
+
+  bool get isPasswordVisible => _isPasswordVisible;
+
+  set isPasswordVisible(bool value) {
+    _isPasswordVisible = value;
+    notifyListeners();
+  }
 
   AccountSettingsStoreState _state = const AccountSettingsStoreState.initial();
   StreamSubscription<AuthUserEntity?>? _userSubscription;
@@ -34,6 +62,11 @@ class AccountSettingsStore extends ChangeNotifier
   void dispose() {
     userSubscription = null;
     submission.dispose();
+    dialogSubmission.dispose();
+    nameController.dispose();
+    currentPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmationController.dispose();
     super.dispose();
   }
 }

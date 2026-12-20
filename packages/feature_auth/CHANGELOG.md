@@ -1,5 +1,8 @@
 ## Unreleased
 
+- **Added:** `AuthAdapter.profile` (`ProfileAuthRepository.changeDisplayName`) and `AuthAdapter.passwordChange` (`PasswordChangeAuthRepository.changePassword`, which asks for the current password so Firebase doesn't refuse it as `recentSignInRequired`). Both optional; adapters without them work as before.
+- Exported `PasswordFieldComponent` and `NewPasswordFieldsComponent`, for `feature_auth_settings`' password dialog.
+- **Added:** several accounts on one device, one active at a time: `AuthAccountsRepository` (`AuthAccountsEntity`, `AuthAccountEntity`) and `AuthAccountsRepositoryImpl`, which keeps the list in any `AuthSessionDatasource`. Opt-in; nothing changes for apps that don't use it. See "Several accounts" in the README.
 - Exported `AuthSubmissionController` and `AuthFailureBannerComponent`, for packages that add to this one (`feature_auth_settings`).
 - **Renamed**, after what `architecture_lints` expects of each role:
   - the contracts an adapter implements: `AuthSession` → `AuthSessionRepository`, and `EmailPasswordAuth`, `GuestAuth`, `PasswordRecoveryAuth`, `EmailVerificationAuth`, `OneTimeCodeAuth` and `ProviderAuth` → the same name with `Repository` after it

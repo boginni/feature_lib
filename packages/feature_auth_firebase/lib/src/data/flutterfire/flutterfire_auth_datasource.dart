@@ -139,6 +139,34 @@ class FlutterFireAuthDatasource {
     return _translateFailures(() => _requireUser().delete());
   }
 
+  /// `userChanges` sends the changed user, as `watchUser` promises.
+  Future<AuthUserEntity> changeDisplayName(String displayName) {
+    return _translateFailures(() async {
+      final user = _requireUser();
+
+      await user.updateDisplayName(displayName);
+      await user.reload();
+
+      return userFormat.toEntity(auth.currentUser ?? user);
+    });
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) {
+    return _translateFailures(() async {
+      final user = _requireUser();
+      final currentCredential = EmailAuthProvider.credential(
+        email: user.email ?? '',
+        password: currentPassword,
+      );
+
+      await user.reauthenticateWithCredential(currentCredential);
+      await user.updatePassword(newPassword);
+    });
+  }
+
   Future<void> confirmEmail(String code) {
     return _translateFailures(() => auth.applyActionCode(code));
   }

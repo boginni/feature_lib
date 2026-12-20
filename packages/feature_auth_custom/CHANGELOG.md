@@ -4,6 +4,7 @@
 - `CustomAuthAdapter.create(...)` → `createCustomAuthAdapter(...)`.
 - **Renamed:** the `Custom...Backend` contracts → `Custom...Datasource`.
 - **Added:** `createCustomAuthAdapter(accountDeletion: ...)`, over a `CustomAccountDeletionDatasource`.
+- **Added:** `createCustomAuthAdapter(profile: ..., passwordChange: ...)`, over a `CustomProfileDatasource` and a `CustomPasswordChangeDatasource`. Each answers with the tokens the session keeps.
 
 ## 0.1.0
 

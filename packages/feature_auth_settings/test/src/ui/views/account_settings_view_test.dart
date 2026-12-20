@@ -87,9 +87,35 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  AuthAdapter withoutPasswordChange(AuthAdapter adapter) {
+    return AuthAdapter(
+      session: adapter.session,
+      emailPassword: adapter.emailPassword,
+      passwordRecovery: adapter.passwordRecovery,
+      emailVerification: adapter.emailVerification,
+    );
+  }
+
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
+  }
+
+  Future<void> fillPasswordChange(
+    WidgetTester tester, {
+    required String currentPassword,
+    required String newPassword,
+    required String confirmation,
+  }) async {
+    final passwordFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+
+    await tester.enterText(passwordFields.at(0), currentPassword);
+    await tester.enterText(passwordFields.at(1), newPassword);
+    await tester.enterText(passwordFields.at(2), confirmation);
+    await tapText(tester, 'saveNewPassword');
   }
 
   testWidgets(
@@ -120,11 +146,11 @@ void main() {
   );
 
   testWidgets(
-    'given a user when changing the password then emails the link',
+    'given no in-app change when changing the password then emails the link',
     (tester) async {
       await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
       messages.clear();
-      await openView(tester);
+      await openView(tester, customAdapter: withoutPasswordChange(adapter));
 
       await tapText(tester, 'changePassword');
 
@@ -135,10 +161,10 @@ void main() {
   );
 
   testWidgets(
-    'given no connection when changing the password then explains it',
+    'given no connection when sending the password link then explains it',
     (tester) async {
       await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
-      await openView(tester);
+      await openView(tester, customAdapter: withoutPasswordChange(adapter));
       backend.failNextRequest(AuthFailureReasonEnum.serverUnavailable);
 
       await tapText(tester, 'changePassword');
@@ -301,6 +327,125 @@ void main() {
       await openView(tester);
 
       expect(find.text('termsOfService'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given a user when changing the name then the account shows the new one',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      await tapText(tester, 'name');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        '  Ana Souza ',
+      );
+      await tapText(tester, 'save');
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Ana Souza'), findsWidgets);
+      expect(
+        (await adapter.session.currentUser()).success?.displayName,
+        'Ana Souza',
+      );
+    },
+  );
+
+  testWidgets(
+    'given a user when saving an empty name then the dialog says so',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      await tapText(tester, 'name');
+      await tapText(tester, 'save');
+
+      expect(find.text('nameCannotBeEmpty'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a user when changing the password with the current one '
+    'then the new one signs in and the old one no longer does',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      messages.clear();
+      await openView(tester);
+
+      await tapText(tester, 'changePassword');
+      await fillPasswordChange(
+        tester,
+        currentPassword: 'secret1',
+        newPassword: 'secret2',
+        confirmation: 'secret2',
+      );
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('yourPasswordWasChanged'), findsOneWidget);
+      expect(messages, isEmpty);
+
+      final oldSignIn = await adapter.emailPassword!.signIn(
+        'ana@example.com',
+        'secret1',
+      );
+      final newSignIn = await adapter.emailPassword!.signIn(
+        'ana@example.com',
+        'secret2',
+      );
+
+      expect(oldSignIn.isFailure, isTrue);
+      expect(newSignIn.isSuccess, isTrue);
+    },
+  );
+
+  testWidgets(
+    'given a wrong current password when changing it '
+    'then the dialog stays and says the credentials are wrong',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      await tapText(tester, 'changePassword');
+      await fillPasswordChange(
+        tester,
+        currentPassword: 'wrong-one',
+        newPassword: 'secret2',
+        confirmation: 'secret2',
+      );
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('failure invalidCredentials'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a confirmation that differs when changing the password '
+    'then the field says so and nothing is sent',
+    (tester) async {
+      await adapter.emailPassword!.signUp('ana@example.com', 'secret1');
+      await openView(tester);
+
+      await tapText(tester, 'changePassword');
+      await fillPasswordChange(
+        tester,
+        currentPassword: 'secret1',
+        newPassword: 'secret2',
+        confirmation: 'secret3',
+      );
+
+      expect(find.text('fieldError passwordsDoNotMatch'), findsOneWidget);
+
+      final stillOldPassword = await adapter.emailPassword!.signIn(
+        'ana@example.com',
+        'secret1',
+      );
+
+      expect(stillOldPassword.isSuccess, isTrue);
     },
   );
 }

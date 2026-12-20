@@ -73,8 +73,14 @@ AuthAdapter createFirebaseAuthAdapter(
 /// Starts Firebase where `firebase_auth` runs, and gives `null` on Linux.
 /// [options] is only called there, so `DefaultFirebaseOptions.currentPlatform`,
 /// which throws on Linux, can be passed as is.
+///
+/// With a [name], the app is a separate Firebase app with its own signed-in
+/// user, for several accounts on one device (`AuthAccountsRepository`): pass
+/// the active account's id. Asking again for a name already started gives
+/// back that app.
 Future<FirebaseApp?> initializeFirebaseApp(
   FirebaseOptions Function() options, {
+  String? name,
   String emulatorHost = '',
   FirebaseSdkPlatformFormat? platform,
 }) async {
@@ -86,7 +92,18 @@ Future<FirebaseApp?> initializeFirebaseApp(
     return null;
   }
 
-  final firebaseApp = await Firebase.initializeApp(options: options());
+  final startedApp = Firebase.apps
+      .where((app) => name != null && app.name == name)
+      .firstOrNull;
+
+  if (startedApp != null) {
+    return startedApp;
+  }
+
+  final firebaseApp = await Firebase.initializeApp(
+    name: name,
+    options: options(),
+  );
 
   if (emulatorHost.isNotEmpty) {
     final portSeparator = emulatorHost.lastIndexOf(':');

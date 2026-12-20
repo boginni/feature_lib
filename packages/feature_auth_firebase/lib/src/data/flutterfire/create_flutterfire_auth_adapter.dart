@@ -9,7 +9,9 @@ import 'flutterfire_auth_datasource.dart';
 import 'flutterfire_email_password_auth_repository.dart';
 import 'flutterfire_email_verification_auth_repository.dart';
 import 'flutterfire_guest_auth_repository.dart';
+import 'flutterfire_password_change_auth_repository.dart';
 import 'flutterfire_password_recovery_auth_repository.dart';
+import 'flutterfire_profile_auth_repository.dart';
 import 'flutterfire_phone_code_auth_repository.dart';
 import 'flutterfire_phone_datasource.dart';
 import 'flutterfire_provider_auth_repository.dart';
@@ -42,6 +44,8 @@ AuthAdapter createFlutterFireAuthAdapter(
     emailPassword: FlutterFireEmailPasswordAuthRepository(datasource),
     guest: FlutterFireGuestAuthRepository(datasource),
     accountDeletion: FlutterFireAccountDeletionAuthRepository(datasource),
+    profile: FlutterFireProfileAuthRepository(datasource),
+    passwordChange: FlutterFirePasswordChangeAuthRepository(datasource),
     passwordRecovery: FlutterFirePasswordRecoveryAuthRepository(datasource),
     emailVerification: FlutterFireEmailVerificationAuthRepository(datasource),
     provider: hasProviders

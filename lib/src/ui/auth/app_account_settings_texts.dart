@@ -17,5 +17,10 @@ AccountSettingsTextsEntity getAppAccountSettingsTexts(BuildContext context) {
     deleteAccount: l10n.delete_account,
     deleteYourAccount: l10n.delete_your_account,
     yourAccountWillBeDeletedForGood: l10n.your_account_will_be_deleted_for_good,
+    name: l10n.name,
+    changeName: l10n.change_name,
+    nameCannotBeEmpty: l10n.name_cannot_be_empty,
+    currentPassword: l10n.current_password,
+    save: l10n.save,
   );
 }

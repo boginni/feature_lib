@@ -1,0 +1,23 @@
+name: feature_android_emulator_components
+description: "A live, touchable Android Emulator screen for Flutter: its store, controller, view and buttons, over feature_android_emulator."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+  feature_android_emulator:
+    path: ../feature_android_emulator
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.4

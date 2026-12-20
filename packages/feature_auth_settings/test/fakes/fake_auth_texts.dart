@@ -13,6 +13,11 @@ const fakeAccountSettingsTexts = AccountSettingsTextsEntity(
   deleteAccount: 'deleteAccount',
   deleteYourAccount: 'deleteYourAccount',
   yourAccountWillBeDeletedForGood: 'yourAccountWillBeDeletedForGood',
+  name: 'name',
+  changeName: 'changeName',
+  nameCannotBeEmpty: 'nameCannotBeEmpty',
+  currentPassword: 'currentPassword',
+  save: 'save',
 );
 
 String _weWillSendALinkTo(String email) => 'link to $email';
@@ -47,6 +52,28 @@ class FakeAuthTexts implements AuthTextsEntity {
   @override
   String Function(AuthFailureReasonEnum reason) get failure =>
       (reason) => 'failure ${reason.name}';
+
+  @override
+  String get newPassword => 'newPassword';
+
+  @override
+  String get confirmPassword => 'confirmPassword';
+
+  @override
+  String get showPassword => 'showPassword';
+
+  @override
+  String get hidePassword => 'hidePassword';
+
+  @override
+  String get saveNewPassword => 'saveNewPassword';
+
+  @override
+  String get yourPasswordWasChanged => 'yourPasswordWasChanged';
+
+  @override
+  String Function(AuthFieldErrorEnum error) get fieldError =>
+      (error) => 'fieldError ${error.name}';
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

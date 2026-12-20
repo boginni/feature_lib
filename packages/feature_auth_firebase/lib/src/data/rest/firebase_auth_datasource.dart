@@ -168,6 +168,35 @@ class FirebaseAuthDatasource {
     await _postToIdentity('accounts:delete', {'idToken': accessToken});
   }
 
+  /// Firebase answers with new tokens, which replace the old ones.
+  Future<AuthTokensEntity> changeDisplayName(
+    String accessToken,
+    String displayName,
+  ) async {
+    final response = await _postToIdentity('accounts:update', {
+      'idToken': accessToken,
+      'displayName': displayName,
+      'returnSecureToken': true,
+    });
+
+    return _tokensWithFetchedUser(response);
+  }
+
+  /// Firebase ends the account's other sessions and answers with new tokens
+  /// for this one.
+  Future<AuthTokensEntity> changePassword(
+    String accessToken,
+    String newPassword,
+  ) async {
+    final response = await _postToIdentity('accounts:update', {
+      'idToken': accessToken,
+      'password': newPassword,
+      'returnSecureToken': true,
+    });
+
+    return _tokensWithFetchedUser(response);
+  }
+
   Future<void> confirmEmail(String code) async {
     await _postToIdentity('accounts:update', {'oobCode': code});
   }

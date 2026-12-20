@@ -6,6 +6,8 @@ import '../components/account_settings_empty_component.dart';
 import '../components/account_settings_failure_component.dart';
 import '../components/account_settings_loading_component.dart';
 import '../components/account_settings_success_component.dart';
+import '../components/change_display_name_dialog.dart';
+import '../components/change_password_dialog.dart';
 import '../components/delete_account_dialog.dart';
 import '../components/guest_sign_out_dialog.dart';
 import '../controllers/account_settings_controller.dart';
@@ -51,6 +53,49 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(authTexts.emailSent)),
+    );
+  }
+
+  Future<void> onChangeDisplayName(AuthUserEntity user) async {
+    controller.startDisplayNameChange(user);
+
+    await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return ChangeDisplayNameDialog(
+          store: store,
+          texts: widget.texts,
+          authTexts: widget.authSettings.textsOf(context),
+          onSave: controller.changeDisplayName,
+        );
+      },
+    );
+  }
+
+  Future<void> onChangePasswordInApp() async {
+    controller.startPasswordChange();
+
+    final isChanged = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return ChangePasswordDialog(
+          store: store,
+          texts: widget.texts,
+          authTexts: widget.authSettings.textsOf(context),
+          onSave: controller.changePassword,
+          onToggleVisibility: controller.togglePasswordVisibility,
+        );
+      },
+    );
+
+    if (!mounted || isChanged != true) {
+      return;
+    }
+
+    final authTexts = widget.authSettings.textsOf(context);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(authTexts.yourPasswordWasChanged)),
     );
   }
 
@@ -125,8 +170,14 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
               onVerifyEmail: controller.canVerifyEmail(user)
                   ? () => navigator.openEmailVerification(context)
                   : null,
+              onChangeDisplayName: controller.canChangeDisplayName
+                  ? () => onChangeDisplayName(user)
+                  : null,
               onChangePassword: controller.canChangePassword(user)
                   ? () => onChangePassword(user)
+                  : null,
+              onChangePasswordInApp: controller.canChangePasswordInApp(user)
+                  ? onChangePasswordInApp
                   : null,
               onSignOut: () => onSignOut(user),
               onDeleteAccount: controller.canDeleteAccount

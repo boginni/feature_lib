@@ -108,5 +108,10 @@
     "by_continuing_you_agree_to": "By continuing, you agree to our",
     "this_document_is_not_available_yet": "This document isn't available yet.",
     "it_opened_in_your_browser": "It opened in your browser.",
-    "open_again": "Open again"
+    "open_again": "Open again",
+    "name": "Name",
+    "save": "Save",
+    "change_name": "Change name",
+    "name_cannot_be_empty": "Name cannot be empty",
+    "current_password": "Current password"
 }

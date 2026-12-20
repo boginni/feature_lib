@@ -25,6 +25,8 @@ An `AuthAdapter` is a bundle of small contracts. Only `session` is required, and
 | `oneTimeCode` | `OneTimeCodeAuthRepository` |
 | `provider` | `ProviderAuthRepository` |
 | `accountDeletion` | `AccountDeletionAuthRepository`: deletes the account and ends the session |
+| `profile` | `ProfileAuthRepository`: changes the user's name |
+| `passwordChange` | `PasswordChangeAuthRepository`: changes the password in the app, with the current one |
 
 `feature_auth_firebase`, `feature_auth_custom` (your own server) and `feature_auth_sandbox` (offline, for testing) build the bundle. To change one piece, swap it:
 
@@ -86,6 +88,26 @@ AuthLegalEntity getAppAuthLegal(BuildContext context) {
 The app's route (`/legal?document=terms-of-service`) builds an `AuthLegalDocumentView` with an `AuthLegalDocumentController(urlOpener, AssetAuthLegalDocumentRepository(), store: ..., documentId: ...)`, so each document also opens from a URL. Copy `lib/src/ui/auth/app_auth_legal.dart` and `routes/legal_document_route.dart` from this repo's app, and the files in `app_assets/assets/legal/`.
 
 It is a notice, not a checkbox: nothing stops sign-up until it is ticked.
+
+## Several accounts
+
+For switching between accounts, like social apps do. `AuthAccountsRepository` keeps the accounts saved on the device and which one is active; each account's `id` names its own session, so nothing is shared between them:
+
+```dart
+final accounts = AuthAccountsRepositoryImpl(
+  PreferencesAuthSessionDatasource(preferences, storageKey: 'auth_accounts'),
+);
+final activeAccountId = (await accounts.load()).success.activeAccountId;
+
+// Firebase: one Firebase app per account.
+final firebaseApp = await initializeFirebaseApp(options, name: activeAccountId);
+// REST, sandbox or your own server: one storage key per account.
+PreferencesAuthSessionDatasource(preferences, storageKey: 'session_$activeAccountId');
+```
+
+- Create the `AuthAdapter` for the active account only. To switch, call `switchTo` (or `addAccount`, which makes a new account without a user active, for the sign-in pages) and start the app's dependencies again, so no store or cache keeps the other account's data.
+- Call `remember(activeAccountId, user)` when someone signs in, to list the account while another is active, and `remove(activeAccountId)` after signing out of it: another saved account becomes active.
+- Accounts added but never signed in to are dropped on the next `load`, unless active.
 
 ## Good to know
 

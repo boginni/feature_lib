@@ -3,6 +3,7 @@ import 'package:feature_settings_components/feature_settings_components.dart';
 import 'package:flutter/material.dart';
 
 import '../entities/account_settings_texts_entity.dart';
+import 'account_sign_in_tile.dart';
 
 class AccountSettingsEmptyComponent extends StatelessWidget {
   const AccountSettingsEmptyComponent({
@@ -20,10 +21,9 @@ class AccountSettingsEmptyComponent extends StatelessWidget {
   Widget build(BuildContext context) {
     return SettingsGroupComponent(
       children: [
-        ActionSettingTile(
-          title: authTexts.signIn,
-          subtitle: texts.youAreNotSignedIn,
-          icon: Icons.login,
+        AccountSignInTile(
+          texts: texts,
+          authTexts: authTexts,
           onTap: onSignIn,
         ),
       ],

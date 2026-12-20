@@ -1,0 +1,21 @@
+name: feature_android_emulator
+description: "A running Android Emulator's screen, touches with several fingers and navigation keys, over the emulator's own gRPC port. Pure Dart, no UI."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+  platform_io:
+    path: ../../../feature_support_lib/packages/platform_io
+  grpc: ^5.2.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  mocktail: ^1.0.4
+  test: ^1.25.6

@@ -3,7 +3,14 @@ import 'package:feature_settings_components/feature_settings_components.dart';
 import 'package:flutter/material.dart';
 
 import '../entities/account_settings_texts_entity.dart';
+import 'account_change_password_tile.dart';
+import 'account_delete_tile.dart';
+import 'account_display_name_tile.dart';
+import 'account_password_change_tile.dart';
+import 'account_sign_out_tile.dart';
+import 'account_upgrade_guest_tile.dart';
 import 'account_user_tile.dart';
+import 'account_verify_email_tile.dart';
 
 /// A null callback hides its row: the adapter or the user doesn't have it.
 class AccountSettingsSuccessComponent extends StatelessWidget {
@@ -15,7 +22,9 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
     required this.authTexts,
     required this.onUpgradeGuest,
     required this.onVerifyEmail,
+    required this.onChangeDisplayName,
     required this.onChangePassword,
+    required this.onChangePasswordInApp,
     required this.onSignOut,
     required this.onDeleteAccount,
   });
@@ -26,13 +35,20 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
   final AuthTextsEntity authTexts;
   final VoidCallback? onUpgradeGuest;
   final VoidCallback? onVerifyEmail;
+  final VoidCallback? onChangeDisplayName;
+
+  /// Sends the reset link; [onChangePasswordInApp] takes its place when set.
   final VoidCallback? onChangePassword;
+  final VoidCallback? onChangePasswordInApp;
   final VoidCallback onSignOut;
   final VoidCallback? onDeleteAccount;
 
   @override
   Widget build(BuildContext context) {
     final isSubmitting = submission.isSubmitting;
+    final onChangePasswordInApp = this.onChangePasswordInApp;
+    final showsPasswordResetLink =
+        onChangePasswordInApp == null && onChangePassword != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,37 +60,40 @@ class AccountSettingsSuccessComponent extends StatelessWidget {
         SettingsGroupComponent(
           children: [
             AccountUserTile(user: user, texts: texts),
+            if (onChangeDisplayName != null)
+              AccountDisplayNameTile(
+                texts: texts,
+                displayName: user.displayName,
+                onTap: isSubmitting ? null : onChangeDisplayName,
+              ),
             if (onUpgradeGuest != null)
-              ActionSettingTile(
-                title: authTexts.createAccount,
-                subtitle: authTexts.createAnAccountToKeepYourData,
-                icon: Icons.person_add_outlined,
+              AccountUpgradeGuestTile(
+                authTexts: authTexts,
                 onTap: isSubmitting ? null : onUpgradeGuest,
               ),
             if (onVerifyEmail != null)
-              ActionSettingTile(
-                title: authTexts.verifyYourEmail,
-                subtitle: authTexts.emailNotVerifiedYet,
-                icon: Icons.mark_email_unread_outlined,
+              AccountVerifyEmailTile(
+                authTexts: authTexts,
                 onTap: isSubmitting ? null : onVerifyEmail,
               ),
-            if (onChangePassword != null)
-              ActionSettingTile(
-                title: texts.changePassword,
-                subtitle: texts.weWillSendALinkToX(user.email),
-                icon: Icons.lock_reset,
-                trailingIcon: Icons.send_outlined,
+            if (onChangePasswordInApp != null)
+              AccountPasswordChangeTile(
+                texts: texts,
+                onTap: isSubmitting ? null : onChangePasswordInApp,
+              ),
+            if (showsPasswordResetLink)
+              AccountChangePasswordTile(
+                texts: texts,
+                email: user.email,
                 onTap: isSubmitting ? null : onChangePassword,
               ),
-            ActionSettingTile(
-              title: authTexts.signOut,
-              icon: Icons.logout,
+            AccountSignOutTile(
+              authTexts: authTexts,
               onTap: isSubmitting ? null : onSignOut,
             ),
             if (onDeleteAccount != null)
-              ActionSettingTile(
-                title: texts.deleteAccount,
-                icon: Icons.delete_forever_outlined,
+              AccountDeleteTile(
+                texts: texts,
                 onTap: isSubmitting ? null : onDeleteAccount,
               ),
           ],

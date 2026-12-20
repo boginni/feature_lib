@@ -16,7 +16,9 @@ class SandboxAuthDatasource
         CustomEmailVerificationDatasource,
         CustomOneTimeCodeDatasource,
         CustomProviderDatasource,
-        CustomAccountDeletionDatasource {
+        CustomAccountDeletionDatasource,
+        CustomProfileDatasource,
+        CustomPasswordChangeDatasource {
   const SandboxAuthDatasource(
     this.accounts, {
     required this.store,
@@ -222,6 +224,53 @@ class SandboxAuthDatasource
     await accounts.delete(user.id);
   }
 
+  @override
+  Future<AuthTokensEntity> changeDisplayName(
+    AuthTokensEntity tokens,
+    String displayName,
+  ) async {
+    await _simulateResponse();
+    final account = await _requireSignedInAccount(tokens);
+    final user = account.user;
+    final changedUser = AuthUserEntity(
+      id: user.id,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      displayName: displayName,
+      photoUrl: user.photoUrl,
+      isEmailVerified: user.isEmailVerified,
+      isGuest: user.isGuest,
+    );
+
+    await accounts.save(
+      SandboxAccountEntity(user: changedUser, password: account.password),
+    );
+
+    return _tokensFor(changedUser);
+  }
+
+  @override
+  Future<AuthTokensEntity> changePassword(
+    AuthTokensEntity tokens, {
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _simulateResponse();
+    final account = await _requireSignedInAccount(tokens);
+    final isCurrentPasswordCorrect =
+        account.password.isNotEmpty && account.password == currentPassword;
+
+    if (!isCurrentPasswordCorrect) {
+      throw _createFailure(AuthFailureReasonEnum.invalidCredentials);
+    }
+
+    await accounts.save(
+      SandboxAccountEntity(user: account.user, password: newPassword),
+    );
+
+    return _tokensFor(account.user);
+  }
+
   /// Even a zero delay needs a timer, which never fires in a widget test that
   /// awaits the datasource without pumping.
   Future<void> _simulateResponse() async {
@@ -305,13 +354,21 @@ class SandboxAuthDatasource
   }
 
   Future<AuthUserEntity> _requireSignedInUser(AuthTokensEntity tokens) async {
+    final account = await _requireSignedInAccount(tokens);
+
+    return account.user;
+  }
+
+  Future<SandboxAccountEntity> _requireSignedInAccount(
+    AuthTokensEntity tokens,
+  ) async {
     final account = await accounts.withId(tokens.user.id);
 
     if (account == null) {
       throw _createFailure(AuthFailureReasonEnum.sessionExpired);
     }
 
-    return account.user;
+    return account;
   }
 
   Future<SandboxAccountEntity> _requireAccountForCode(

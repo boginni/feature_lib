@@ -24,6 +24,8 @@ final auth = createCustomAuthAdapter(
 | `CustomOneTimeCodeDatasource` | Codes by email or phone |
 | `CustomProviderDatasource` | Google and others |
 | `CustomAccountDeletionDatasource` | Deleting the account |
+| `CustomProfileDatasource` | Changing the user's name |
+| `CustomPasswordChangeDatasource` | Changing the password, checking the current one |
 
 Backends throw `AuthFailure` with a reason the pages can explain. `sessionExpired` and `userDisabled` sign the user out. The adapter stores the session, refreshes it and turns exceptions into `Result`.
 

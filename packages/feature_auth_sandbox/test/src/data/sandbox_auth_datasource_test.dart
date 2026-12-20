@@ -187,4 +187,46 @@ void main() {
 
     expect(created.success.isEmailVerified, isFalse);
   });
+
+  test('given a changed name when the app restarts '
+      'then the user still has it', () async {
+    await adapter.emailPassword!.signUp('a@b.co', 'secret1');
+
+    final changed = await adapter.profile!.changeDisplayName('Ana');
+
+    startApp();
+
+    expect(changed.success.displayName, 'Ana');
+    expect((await adapter.session.reloadUser()).success?.displayName, 'Ana');
+  });
+
+  test('given a changed password when signing in again '
+      'then only the new one works', () async {
+    await adapter.emailPassword!.signUp('a@b.co', 'secret1');
+
+    final wrongCurrent = await adapter.passwordChange!.changePassword(
+      currentPassword: 'nope',
+      newPassword: 'secret2',
+    );
+    final change = await adapter.passwordChange!.changePassword(
+      currentPassword: 'secret1',
+      newPassword: 'secret2',
+    );
+
+    startApp();
+
+    expect(
+      reasonOf(wrongCurrent.failure),
+      AuthFailureReasonEnum.invalidCredentials,
+    );
+    expect(change.isSuccess, isTrue);
+    expect(
+      (await adapter.emailPassword!.signIn('a@b.co', 'secret1')).isFailure,
+      isTrue,
+    );
+    expect(
+      (await adapter.emailPassword!.signIn('a@b.co', 'secret2')).isSuccess,
+      isTrue,
+    );
+  });
 }

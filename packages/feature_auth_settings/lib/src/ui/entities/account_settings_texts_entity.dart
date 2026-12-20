@@ -11,6 +11,11 @@ class AccountSettingsTextsEntity {
     required this.deleteAccount,
     required this.deleteYourAccount,
     required this.yourAccountWillBeDeletedForGood,
+    required this.name,
+    required this.changeName,
+    required this.nameCannotBeEmpty,
+    required this.currentPassword,
+    required this.save,
   });
 
   final String account;
@@ -24,4 +29,9 @@ class AccountSettingsTextsEntity {
   final String deleteAccount;
   final String deleteYourAccount;
   final String yourAccountWillBeDeletedForGood;
+  final String name;
+  final String changeName;
+  final String nameCannotBeEmpty;
+  final String currentPassword;
+  final String save;
 }

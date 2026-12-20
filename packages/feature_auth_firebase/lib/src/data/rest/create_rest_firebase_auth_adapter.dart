@@ -7,8 +7,10 @@ import 'firebase_auth_tokens_datasource.dart';
 import 'firebase_email_password_auth_repository.dart';
 import 'firebase_email_verification_auth_repository.dart';
 import 'firebase_guest_auth_repository.dart';
+import 'firebase_password_change_auth_repository.dart';
 import 'firebase_password_recovery_auth_repository.dart';
 import 'firebase_phone_code_auth_repository.dart';
+import 'firebase_profile_auth_repository.dart';
 import 'firebase_provider_auth_repository.dart';
 import 'firebase_server_code_auth_repository.dart';
 import '../../domain/contracts/one_time_code_datasource.dart';
@@ -41,6 +43,8 @@ AuthAdapter createRestFirebaseAuthAdapter(
     emailPassword: FirebaseEmailPasswordAuthRepository(datasource, session),
     guest: FirebaseGuestAuthRepository(datasource, session),
     accountDeletion: FirebaseAccountDeletionAuthRepository(datasource, session),
+    profile: FirebaseProfileAuthRepository(datasource, session),
+    passwordChange: FirebasePasswordChangeAuthRepository(datasource, session),
     passwordRecovery: FirebasePasswordRecoveryAuthRepository(datasource),
     emailVerification: FirebaseEmailVerificationAuthRepository(
       datasource,

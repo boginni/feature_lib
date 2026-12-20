@@ -39,9 +39,51 @@ SettingsSectionEntity(
 
 In this repository's app, `lib/src/ui/settings/` is the page and `lib/src/ui/auth/app_account_settings_texts.dart` the texts. Copy them with their keys from `app_l10n`.
 
+## Using one row on its own
+
+Every row is exported, to put one alone on a page or to build your own section. Each takes its texts and an `onTap`; a null `onTap` shows it disabled.
+
+| Widget | Row | Action, through `AccountSettingsController` |
+| --- | --- | --- |
+| `AccountUserTile` | Name, email or phone, and photo | — |
+| `AccountSignInTile` | Sign in | `authSettings.navigator.openSignIn(context)` |
+| `AccountUpgradeGuestTile` | Create an account | your guest upgrade route; show it when `canUpgradeGuest(user)` |
+| `AccountVerifyEmailTile` | Verify the email | `authSettings.navigator.openEmailVerification(context)`; when `canVerifyEmail(user)` |
+| `AccountDisplayNameTile` | The name, to change it | `startDisplayNameChange(user)`, then `ChangeDisplayNameDialog` with `onSave: changeDisplayName`; when `canChangeDisplayName` |
+| `AccountPasswordChangeTile` | Change the password in the app | `startPasswordChange()`, then `ChangePasswordDialog` with `onSave: changePassword`; when `canChangePasswordInApp(user)` |
+| `AccountChangePasswordTile` | Change the password by email | `sendPasswordResetEmail(user.email)`; when `canChangePassword(user)` and not `canChangePasswordInApp(user)` |
+| `AccountSignOutTile` | Sign out | `signOut()`, after `GuestSignOutDialog` for a guest |
+| `AccountDeleteTile` | Delete the account | `deleteAccount()`, after `DeleteAccountDialog`; when `canDeleteAccount` |
+| `AccountLegalComponent` | The terms and privacy rows | `AuthLegalController(...).open` |
+
+Put them in a `SettingsGroupComponent` for the card around them. Alone, they don't do what `AccountSettingsView` does for you:
+- **Follow the session:** call `controller.init()` and read the user from `store.state` (`AccountSettingsStoreSuccessState`), in a `ListenableBuilder` over `store`.
+- **Ask first:** show the dialog, then call the controller.
+- **Show what went wrong:** `AuthFailureBannerComponent(reason: store.submission.failureReason, texts: authTexts)`, and pass a null `onTap` while `store.submission.isSubmitting`.
+
+```dart
+AccountDeleteTile(
+  texts: texts,
+  onTap: () async {
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return DeleteAccountDialog(texts: texts);
+      },
+    );
+
+    if (isConfirmed ?? false) {
+      await controller.deleteAccount();
+    }
+  },
+)
+```
+
+The state components (`AccountSettingsLoadingComponent`, `…EmptyComponent`, `…SuccessComponent`, `…FailureComponent`) are exported too, for a section laid out differently.
+
 ## Good to know
 
-- Changing the password sends the reset link to the user's email. The session doesn't say how the user signed in, so someone who only used Google sees the row too.
+- Changing the password happens in the app, with the current one, when the adapter has `passwordChange`; otherwise it sends the reset link to the user's email. The session doesn't say how the user signed in, so someone who only used Google sees the row too.
 - Signing out stays on the settings page. An app that requires an account sends the user to sign in from `auth.session.watchUser()`.
 - Deleting the account removes the sign-in only. To delete the user's data on your server too, wrap the repository, so the data goes first, while the token still works:
 

@@ -107,5 +107,10 @@
     "by_continuing_you_agree_to": "Ao continuar, você concorda com nossos",
     "this_document_is_not_available_yet": "Este documento ainda não está disponível.",
     "it_opened_in_your_browser": "Ele foi aberto no seu navegador.",
-    "open_again": "Abrir de novo"
+    "open_again": "Abrir de novo",
+    "name": "Nome",
+    "save": "Salvar",
+    "change_name": "Alterar nome",
+    "name_cannot_be_empty": "O nome não pode ficar vazio",
+    "current_password": "Senha atual"
 }
