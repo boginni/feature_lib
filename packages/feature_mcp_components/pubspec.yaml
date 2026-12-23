@@ -1,0 +1,23 @@
+name: feature_mcp_components
+description: "The page an app shows for its own MCP server: build and register the program, edit what agents read, hide tools, and see each agent session and tool call. Over feature_mcp."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+  feature_mcp:
+    path: ../feature_mcp
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  mocktail: ^1.0.4

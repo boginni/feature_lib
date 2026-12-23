@@ -1,6 +1,6 @@
 name: feature_mcp
 description: "A Model Context Protocol server over standard input and output: tools an agent can call, with instructions it reads first. Pure Dart, no UI."
-version: 0.1.0
+version: 0.2.0
 publish_to: 'none'
 
 environment:
@@ -8,6 +8,13 @@ environment:
 
 resolution: workspace
 
+dependencies:
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+  platform_io:
+    path: ../../../feature_support_lib/packages/platform_io
+
 dev_dependencies:
   lints: ^6.0.0
+  mocktail: ^1.0.4
   test: ^1.25.6

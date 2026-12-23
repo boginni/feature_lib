@@ -1,0 +1,21 @@
+name: feature_agent_claude
+description: "Claude Code as a feature_agent AgentAdapter: claude -p stream-json chats, the terminal command, and ~/.claude (sessions, transcripts, usage). Pure Dart."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+  feature_agent:
+    path: ../feature_agent
+  path: ^1.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  mocktail: ^1.0.4
+  test: ^1.25.6

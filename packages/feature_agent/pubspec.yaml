@@ -1,0 +1,17 @@
+name: feature_agent
+description: "Coding agents behind one adapter: chats, terminal launch commands, run status, live sessions and usage, plus the chats' own saved history. Each agent is its own feature_agent_<provider> package. No UI."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  error_handler_with_result:
+    path: ../../../feature_support_lib/packages/error_handler_with_result
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
