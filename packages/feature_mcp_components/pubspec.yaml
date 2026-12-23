@@ -12,7 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   error_handler_with_result:
-    path: ../../../feature_support_lib/packages/error_handler_with_result
+    path: ../../../support_lib/packages/error_handler_with_result
   feature_mcp:
     path: ../feature_mcp
 

@@ -10,9 +10,9 @@ resolution: workspace
 
 dependencies:
   error_handler_with_result:
-    path: ../../../feature_support_lib/packages/error_handler_with_result
+    path: ../../../support_lib/packages/error_handler_with_result
   platform_io:
-    path: ../../../feature_support_lib/packages/platform_io
+    path: ../../../support_lib/packages/platform_io
   grpc: ^5.2.1
 
 dev_dependencies:

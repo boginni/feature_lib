@@ -79,7 +79,7 @@ Each package is built to be **exported to another project as is**.
 | `feature_auth_custom` | `feature_auth` contracts over your own server | `feature_auth`, `error_handler_with_result` |
 | `feature_auth_sandbox` | An offline server inside the app, for trying and testing; never in production. It shows nothing on screen: emails and codes go to `onMessageSent` | `feature_auth_custom`, `feature_auth` |
 
-`error_handler_with_result` (`Result<T>`, the `Failure` hierarchy), `custom_go_router` (typed routes over `go_router`) and `feature_url_opener` (opening links in the browser) come from `../feature_support_lib/packages/`, by path, shared with the other projects; change them there.
+`error_handler_with_result` (`Result<T>`, the `Failure` hierarchy), `custom_go_router` (typed routes over `go_router`) and `feature_url_opener` (opening links in the browser) come from `../support_lib/packages/`, by path, shared with the other projects; change them there.
 
 **Feature packages** (`feature_<name>`, with the next ones, such as payment, following `feature_auth`) are shared with other projects by path, so they also follow these rules:
 - `domain/` (entities, contracts), `data/` (storage, I/O) and `ui/` (stores, controllers, components, views). Contracts are split by capability, and each backend is its own `feature_<feature>_<backend>` package (`feature_auth_firebase`, `feature_auth_sandbox`) that the feature package never imports. Everything about one feature starts with its name, so its packages sit together in `packages/`.
@@ -188,7 +188,7 @@ The most important rules in this file: code is read far more often than it is wr
 
 - Follow `analysis_options.yaml` (relative imports, single quotes, trailing commas, `prefer_final_locals`, `unawaited_futures`, no `print`).
 - **No comments**, except `// BUG:`, `// TODO:` and `// REFACTOR:`, and `///` before a declaration for something truly non-obvious (a quirk, a measured threshold, a workaround).
-- `dart analyze` also runs `architecture_lints` (`../feature_support_lib`, its README lists every rule): new code follows them.
+- `dart analyze` also runs `architecture_lints` (`../support_lib`, its README lists every rule): new code follows them.
 - Enum types end with `Enum` and live in a file named after them: `ColorModeEnum` in `color_mode_enum.dart` (values stay plain: `ColorModeEnum.dark`). Generated code is exempt.
 - Prefer `const` constructors and immutable state.
 

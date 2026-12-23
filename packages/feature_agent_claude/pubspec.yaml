@@ -10,7 +10,7 @@ resolution: workspace
 
 dependencies:
   error_handler_with_result:
-    path: ../../../feature_support_lib/packages/error_handler_with_result
+    path: ../../../support_lib/packages/error_handler_with_result
   feature_agent:
     path: ../feature_agent
   path: ^1.9.0

@@ -13,7 +13,7 @@
 - Store states: `EmailVerificationStoreWaitingState` is `EmailVerificationStoreSuccessState` with `isVerified: false`, `SignedOut` is `Empty`; `OneTimeCodeStoreCodeRequestedState` → `OneTimeCodeStoreSuccessState`; `PasswordResetStoreInvalidParamsState` → `PasswordResetStoreFailureState`.
 - **Added:** `AuthAdapter.accountDeletion` (`AccountDeletionAuthRepository`), and `AuthSessionStore.forgetTokens()` for backends that end the session after deleting the account.
 - **Added:** the terms of service and privacy policy: `AuthViewSettings.legalOf` (`AuthLegalEntity`, `AuthLegalDocumentEntity`), shown under the sign-in and sign-up forms, and `AuthLegalDocumentView` to read one, as a placeholder, markdown (an asset or loaded), a web page or an external link. `AuthViewSettings` also takes `urlOpener` and `webPageBuilder`.
-- New dependencies: `flutter_markdown_plus`, and `feature_url_opener` from `feature_support_lib`.
+- New dependencies: `flutter_markdown_plus`, and `feature_url_opener` from `support_lib`.
 
 ## 0.1.0
 
